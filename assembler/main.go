@@ -90,9 +90,9 @@ func Str2Machine(in string, instructionType byte) (string, error) {
 		return "", err
 	}
 
-	machineCode, err := instruction.Concatenate()
+	out, err := instruction.Concatenate()
 	if err != nil {
 		return "", err
 	}
-	return machineCode, nil
+	return out, nil
 }
