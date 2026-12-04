@@ -4,8 +4,11 @@ import "errors"
 
 const (
 	r_opCode = "0110011"
-	// For I-format, there are two OpCodes
+	// For I-format, there are more than one OpCodes
 	s_opCode = "0100011"
+	b_opCode = "1100011"
+	j_opCode = "1101111"
+	// for U-format, there are more than one OpCodes
 )
 
 var (
@@ -86,4 +89,66 @@ func (st S_Type) Concatenate() (string, error) {
 		return "", errInvalidLn
 	}
 	return (s_opCode + st.Imm2 + st.Funct3 + st.Rs1 + st.Rs2 + st.Imm1), nil
+}
+
+// B type format
+// name: [imm[12|10:5],		 rs2,		 rs1,	 funct3,	 imm[4:1|11],	 opcode]
+// range: [31:25,			24:20,		19:15,		14:12,		11:7,		6:0]
+type B_Type struct {
+	Imm1   string
+	Rs2    string
+	Rs1    string
+	Funct3 string
+	Imm2   string
+}
+
+func (bt B_Type) Concatenate() (string, error) {
+	if len(bt.Imm1) != 7 ||
+		len(bt.Rs2) != 5 ||
+		len(bt.Rs1) != 5 ||
+		len(bt.Funct3) != 3 ||
+		len(bt.Imm2) != 5 {
+		return "", errInvalidLn
+	}
+	return (b_opCode + bt.Imm2 + bt.Funct3 + bt.Rs1 + bt.Rs2 + bt.Imm1), nil
+}
+
+// J type format:
+//  word = imm[20|10:1|11|19:12] (20b) | rd (5b) | opcode (7b); Imm is imm[20:1] MSB-first (imm[0] implicit 0).
+type J_Type struct {
+	Imm string
+	Rd  string
+}
+
+func (jt J_Type) Concatenate() (string, error) {
+	if len(jt.Imm) != 20 || len(jt.Rd) != 5 || len(j_opCode) != 7 {
+		return "", errInvalidLn
+	}
+	// Rearrange imm[20:1] (MSB-first) into J-type layout:
+	// imm[20] | imm[10:1] | imm[11] | imm[19:12]
+	imm := jt.Imm[0:1] + // imm[20]      (sign)
+		jt.Imm[10:20] + // imm[10:1]    (10 bits)
+		jt.Imm[9:10] + // imm[11]      (1 bit)
+		jt.Imm[1:9] // imm[19:12]   (8 bits)
+
+	// Final layout (MSB → LSB): imm-part | rd | opcode
+	return imm + jt.Rd + j_opCode, nil // 20 + 5 + 7 = 32 bits
+}
+
+// U type format
+// names:  [imm[31:12],		 rd,	 opcode]
+// ranges: [31:12,			11:7,		6:0]
+type U_Type struct {
+	Imm    string
+	Rd     string
+	OpCode string
+}
+
+func (ut U_Type) Concatenate() (string, error) {
+	if len(ut.Imm) != 20 ||
+		len(ut.Rd) != 5 ||
+		len(ut.OpCode) != 6 {
+		return "", errInvalidLn
+	}
+	return (ut.OpCode + ut.Rd + ut.Imm), nil
 }
