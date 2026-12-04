@@ -1,13 +1,7 @@
 package main
 
 import (
-	"assembler/add"
-	"assembler/addi"
-	"assembler/beq"
-	"assembler/jal"
-	"assembler/lui"
-	"assembler/lw"
-	"assembler/sw"
+	"assembler/structure"
 	"errors"
 	"fmt"
 	"strings"
@@ -31,6 +25,17 @@ func main() {
 	}
 }
 
+const (
+	addInstr = iota + 1
+	addiInstr
+	beqInstr
+	jalInstr
+	jalrInstr
+	luiInstr
+	lwInstr
+	swInstr
+)
+
 // 0123456789
 // l1 : addi x20 , x15 , 0x117
 // Our dispatcher function
@@ -42,17 +47,51 @@ func compile(line string) (compiled string, err error) {
 		return "", errors.New("The standara format needed")
 	}
 	LastInd := strings.IndexByte(line, ' ')
-	instruction := line[5:LastInd]
-	refersTo := map[string]func(string) (string, error){
-		"add":  add.Str2Machine,
-		"addi": addi.Str2Machine,
-		"beq":  beq.Str2Machine,
-		"jal":  jal.Str2Machine,
-		"jalr": jal.Str2Machine,
-		"lui":  lui.Str2Machine,
-		"lw":   lw.Str2Machine,
-		"sw":   sw.Str2Machine,
+	instructionStr := line[5:LastInd]
+	instructionFmt := map[string]int{
+		"add":  addInstr,
+		"addi": addiInstr,
+		"beq":  beqInstr,
+		"jal":  jalInstr,
+		"jalr": jalrInstr,
+		"lui":  luiInstr,
+		"lw":   lwInstr,
+		"sw":   swInstr,
 	}
-	compiled, err = refersTo[instruction](line[5:])
-	return compiled, err
+	instructionType, ok := instructionFmt[instructionStr]
+	if !ok {
+		return "", fmt.Errorf("unknown instruction %q", instructionStr)
+	}
+	return Str2Machine(line, byte(instructionType))
+}
+
+func Str2Machine(in string, instructionType byte) (string, error) {
+	var instruction structure.InstructionFmt
+	switch instructionType {
+	case addInstr:
+		instruction = structure.R_Type{}
+	case addiInstr:
+		instruction = structure.I_Type{}
+	case beqInstr:
+		instruction = structure.B_Type{}
+	case jalInstr:
+		instruction = structure.J_Type{}
+	case jalrInstr:
+		instruction = structure.I_Type{}
+	case luiInstr:
+		instruction = structure.U_Type{}
+	case lwInstr:
+		instruction = structure.I_Type{}
+	case swInstr:
+		instruction = structure.S_Type{}
+	}
+	instruction.Str2struct(in)
+	if err != nil {
+		return "", err
+	}
+	machineCode, err := instruction.Concatenate()
+	if err != nil {
+		return "", err
+	}
+	return machineCode, nil
 }
