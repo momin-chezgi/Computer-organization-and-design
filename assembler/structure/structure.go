@@ -48,7 +48,7 @@ func (rt R_Type) Concatenate() (string, error) {
 	return (r_opCode + rt.Rd + rt.Funct3 + rt.Rs1 + rt.Rs2 + rt.Funct7), nil
 }
 
-func (rt *R_Type) UpdateWithStr() error
+func (rt *R_Type) UpdateWithStr(in string) error
 
 // I type format
 // name: [imm[11:0],	 rs1,	 funct3,	rd,		 opcode]
@@ -72,7 +72,7 @@ func (it I_Type) Concatenate() (string, error) {
 	return (s_opCode + it.Rd + it.Funct3 + it.Rs1 + it.Imm), nil
 }
 
-func (it *I_Type) UpdateWithStr() error
+func (it *I_Type) UpdateWithStr(in string) error
 
 // S type format
 // name: [imm[11:5], 	rs2,		 rs1,	 funct3,	 imm[4:0], 	opcode]
@@ -98,7 +98,7 @@ func (st S_Type) Concatenate() (string, error) {
 	return (s_opCode + st.Imm2 + st.Funct3 + st.Rs1 + st.Rs2 + st.Imm1), nil
 }
 
-func (st *S_Type) UpdateWithStr() error
+func (st *S_Type) UpdateWithStr(in string) error
 
 // B type format
 // name: [imm[12|10:5],		 rs2,		 rs1,	 funct3,	 imm[4:1|11],	 opcode]
@@ -122,7 +122,7 @@ func (bt B_Type) Concatenate() (string, error) {
 	return (b_opCode + bt.Imm2 + bt.Funct3 + bt.Rs1 + bt.Rs2 + bt.Imm1), nil
 }
 
-func (rt *B_Type) UpdateWithStr() error
+func (rt *B_Type) UpdateWithStr(in string) error
 
 // J type format:
 //  word = imm[20|10:1|11|19:12] (20b) | rd (5b) | opcode (7b); Imm is imm[20:1] MSB-first (imm[0] implicit 0).
@@ -146,7 +146,7 @@ func (jt J_Type) Concatenate() (string, error) {
 	return imm + jt.Rd + j_opCode, nil // 20 + 5 + 7 = 32 bits
 }
 
-func (jt *J_Type) UpdateWithStr() error
+func (jt *J_Type) UpdateWithStr(in string) error
 
 // U type format
 // names:  [imm[31:12],		 rd,	 opcode]
@@ -166,4 +166,4 @@ func (ut U_Type) Concatenate() (string, error) {
 	return (ut.OpCode + ut.Rd + ut.Imm), nil
 }
 
-func (ut *U_Type) UpdateWithStr() error
+func (ut *U_Type) UpdateWithStr(in string) error
