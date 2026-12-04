@@ -33,6 +33,7 @@ func main() {
 
 // 0123456789
 // l1 : addi x20 , x15 , 0x117
+// Our dispatcher function
 func compile(line string) (compiled string, err error) {
 	if line[0:2] == "  " {
 		return "", errors.New("No label is supplied")
