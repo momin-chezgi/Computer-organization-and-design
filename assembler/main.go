@@ -69,26 +69,27 @@ func Str2Machine(in string, instructionType byte) (string, error) {
 	var instruction structure.InstructionFmt
 	switch instructionType {
 	case addInstr:
-		instruction = structure.R_Type{}
+		instruction = &structure.R_Type{}
 	case addiInstr:
-		instruction = structure.I_Type{}
+		instruction = &structure.I_Type{}
 	case beqInstr:
-		instruction = structure.B_Type{}
+		instruction = &structure.B_Type{}
 	case jalInstr:
-		instruction = structure.J_Type{}
+		instruction = &structure.J_Type{}
 	case jalrInstr:
-		instruction = structure.I_Type{}
+		instruction = &structure.I_Type{}
 	case luiInstr:
-		instruction = structure.U_Type{}
+		instruction = &structure.U_Type{}
 	case lwInstr:
-		instruction = structure.I_Type{}
+		instruction = &structure.I_Type{}
 	case swInstr:
-		instruction = structure.S_Type{}
+		instruction = &structure.S_Type{}
 	}
-	instruction.Str2struct(in)
+	err := instruction.UpdateWithStr(in)
 	if err != nil {
 		return "", err
 	}
+
 	machineCode, err := instruction.Concatenate()
 	if err != nil {
 		return "", err

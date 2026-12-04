@@ -8,4 +8,4 @@ func Str2Machine(in string) (string, error) {
 
 }
 
-func str2struct(in string) structure.I_Type
+func (it structure.I_Type) updateWithString(in string)
