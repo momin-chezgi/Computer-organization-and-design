@@ -1,4 +1,4 @@
-package instruction_fmt
+package instruction_fmt_test
 
 import (
 	"errors"
@@ -61,7 +61,7 @@ func TestRTypeUpdateWithStrRejectsInvalidInputWithoutUpdating(t *testing.T) {
 func TestRTypeUpdateWithStrRejectsUnsupportedInstruction(t *testing.T) {
 	var instruction instruction_fmt.R_Type
 	err := instruction.UpdateWithStr("sub x1, x2, x3")
-	if !errors.Is(err, theInterface.ErrNotSupported) {
-		t.Fatalf("UpdateWithStr() error = %v, want ErrNotSupported", err)
+	if !errors.Is(err, theInterface.ErrOptionNotSupported) {
+		t.Fatalf("UpdateWithStr() error = %v, want ErrOptionNotSupported", err)
 	}
 }

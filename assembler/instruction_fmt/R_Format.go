@@ -58,7 +58,7 @@ func (rt *R_Type) UpdateWithStr(in string) error {
 
 	definition, ok := rInstructions[head[0]]
 	if !ok {
-		return fmt.Errorf("%w: %q", theInterface.ErrNotSupported, head[0])
+		return fmt.Errorf("%w: %q", theInterface.ErrOptionNotSupported, head[0])
 	}
 
 	registers := [3]string{head[1]}

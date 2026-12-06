@@ -28,4 +28,8 @@ func (jt J_Type) Concatenate() (string, error) {
 	return imm + jt.Rd + j_opCode, nil // 20 + 5 + 7 = 32 bits
 }
 
-func (jt *J_Type) UpdateWithStr(in string) error
+// sample:
+//jal x0 , l5
+func (jt *J_Type) UpdateWithStr(in string) error {
+
+}
