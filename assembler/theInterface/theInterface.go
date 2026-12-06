@@ -6,7 +6,7 @@ const ()
 
 var (
 	// for U-format, there are more than one OpCodes
-	reg2Bin = map[string]string{
+	Reg2Bin = map[string]string{
 		"x0":  "00000",
 		"x1":  "00001",
 		"x2":  "00010",
@@ -40,7 +40,7 @@ var (
 		"x30": "11110",
 		"x31": "11111",
 	}
-	errInvalidLn = errors.New("The length of the field is invalid")
+	ErrInvalidLn = errors.New("The length of the field is invalid")
 )
 
 type InstructionFmt interface {

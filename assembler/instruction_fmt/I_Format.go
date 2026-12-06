@@ -1,4 +1,6 @@
-package iformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // I type format
 // name: [imm[11:0],	 rs1,	 funct3,	rd,		 opcode]
@@ -19,7 +21,7 @@ func (it I_Type) Concatenate() (string, error) {
 		len(it.Rs1) != 5 ||
 		len(it.Rd) != 5 ||
 		len(it.OpCode) != 7 {
-		return "", theInteface.errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	return (it.OpCode + it.Rd + it.Funct3 + it.Rs1 + it.Imm), nil
 }

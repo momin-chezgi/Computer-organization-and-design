@@ -1,4 +1,6 @@
-package jformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // J type format:
 //  word = imm[20|10:1|11|19:12] (20b) | rd (5b) | opcode (7b); Imm is imm[20:1] MSB-first (imm[0] implicit 0).
@@ -13,7 +15,7 @@ const (
 
 func (jt J_Type) Concatenate() (string, error) {
 	if len(jt.Imm) != 20 || len(jt.Rd) != 5 || len(j_opCode) != 7 {
-		return "", theInterface.errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	// Rearrange imm[20:1] (MSB-first) into J-type layout:
 	// imm[20] | imm[10:1] | imm[11] | imm[19:12]

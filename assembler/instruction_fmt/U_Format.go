@@ -1,4 +1,6 @@
-package uformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // U type format
 // names:  [imm[31:12],		 rd,	 opcode]
@@ -13,7 +15,7 @@ func (ut U_Type) Concatenate() (string, error) {
 	if len(ut.Imm) != 20 ||
 		len(ut.Rd) != 5 ||
 		len(ut.OpCode) != 6 {
-		return "", errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	return (ut.OpCode + ut.Rd + ut.Imm), nil
 }

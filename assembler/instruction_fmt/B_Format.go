@@ -1,4 +1,6 @@
-package bformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // B type format
 // name: [imm[12|10:5],		 rs2,		 rs1,	 funct3,	 imm[4:1|11],	 opcode]
@@ -21,7 +23,7 @@ func (bt B_Type) Concatenate() (string, error) {
 		len(bt.Rs1) != 5 ||
 		len(bt.Funct3) != 3 ||
 		len(bt.Imm2) != 5 {
-		return "", theInterface.errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	return (b_opCode + bt.Imm2 + bt.Funct3 + bt.Rs1 + bt.Rs2 + bt.Imm1), nil
 }

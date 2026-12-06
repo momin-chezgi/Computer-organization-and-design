@@ -1,4 +1,6 @@
-package rformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // R type format
 // name: 	[funct7,	rs2,	 rs1,	funct3,		rd,		opcode]
@@ -23,7 +25,7 @@ func (rt R_Type) Concatenate() (string, error) {
 		len(rt.Rs2) != 5 ||
 		len(rt.Rs1) != 5 ||
 		len(rt.Rd) != 5 {
-		return "", theInterface.errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	return (r_opCode + rt.Rd + rt.Funct3 + rt.Rs1 + rt.Rs2 + rt.Funct7), nil
 }

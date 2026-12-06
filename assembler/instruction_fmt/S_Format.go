@@ -1,4 +1,6 @@
-package sformat
+package instruction_fmt
+
+import "assembler/theInterface"
 
 // S type format
 // name: [imm[11:5], 	rs2,		 rs1,	 funct3,	 imm[4:0], 	opcode]
@@ -23,7 +25,7 @@ func (st S_Type) Concatenate() (string, error) {
 		len(st.Rs2) != 5 ||
 		len(st.Rs1) != 5 ||
 		len(st.Imm2) != 5 {
-		return "", theInterface.errInvalidLn
+		return "", theInterface.ErrInvalidLn
 	}
 	return (s_opCode + st.Imm2 + st.Funct3 + st.Rs1 + st.Rs2 + st.Imm1), nil
 }
