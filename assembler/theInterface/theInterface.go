@@ -40,7 +40,8 @@ var (
 		"x30": "11110",
 		"x31": "11111",
 	}
-	ErrInvalidLn = errors.New("The length of the field is invalid")
+	ErrInvalidLn    = errors.New("The length of the field is invalid")
+	ErrNotSupported = errors.New("This option is not supported")
 )
 
 type InstructionFmt interface {
