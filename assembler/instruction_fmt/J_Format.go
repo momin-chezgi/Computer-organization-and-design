@@ -1,9 +1,14 @@
 package instruction_fmt
 
-import "assembler/theInterface"
+import (
+	"assembler/theInterface"
+	"fmt"
+	"strings"
+)
 
 // J type format:
-//  word = imm[20|10:1|11|19:12] (20b) | rd (5b) | opcode (7b); Imm is imm[20:1] MSB-first (imm[0] implicit 0).
+//
+//	word = imm[20|10:1|11|19:12] (20b) | rd (5b) | opcode (7b); Imm is imm[20:1] MSB-first (imm[0] implicit 0).
 type J_Type struct {
 	Imm string
 	Rd  string
@@ -12,6 +17,10 @@ type J_Type struct {
 const (
 	j_opCode = "1101111"
 )
+
+var jInstructions = map[string]R_Type{
+	"add": {Funct7: "0000000", Funct3: "000"},
+}
 
 func (jt J_Type) Concatenate() (string, error) {
 	if len(jt.Imm) != 20 || len(jt.Rd) != 5 || len(j_opCode) != 7 {
@@ -29,7 +38,26 @@ func (jt J_Type) Concatenate() (string, error) {
 }
 
 // sample:
-//jal x0 , l5
+// jal x0 , l5
 func (jt *J_Type) UpdateWithStr(in string) error {
+	if jt == nil {
+		return fmt.Errorf("cannot update a nil R-format instruction")
+	}
 
+	parts := strings.Split(in, ",")
+	if len(parts) != 2 {
+		return fmt.Errorf("invalid J-format instruction %q: expected three comma-separated operands", in)
+	}
+
+	head := strings.Fields(strings.TrimSpace(parts[0]))
+	if len(head) != 2 {
+		return fmt.Errorf("invalid R-format instruction %q: expected a mnemonic and destination register", in)
+	}
+
+	definition, ok := jInstructions[head[0]]
+	if !ok {
+		return fmt.Errorf("%w: %q", theInterface.ErrOptionNotSupported, head[0])
+	}
+
+	rd, ok := theInterface.Reg2Bin
 }
