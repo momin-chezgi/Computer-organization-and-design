@@ -61,6 +61,6 @@ func TestJTypeUpdateWithStrRejectsUnsupportedInstruction(t *testing.T) {
 	var instruction instruction_fmt.J_Type
 	err := instruction.UpdateWithStr("sub x1, x2")
 	if !errors.Is(err, theInterface.ErrOptionNotSupported) {
-		t.Fatalf("UpdateWithStr() error = %v, want ErrOptionNotSupported", err)
+		t.Fatalf("UpdateWithStr() error = %v, want: ErrOptionNotSupported", err)
 	}
 }
