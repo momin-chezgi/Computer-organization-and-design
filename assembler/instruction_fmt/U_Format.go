@@ -20,4 +20,6 @@ func (ut U_Type) Concatenate() (string, error) {
 	return (ut.OpCode + ut.Rd + ut.Imm), nil
 }
 
-func (ut *U_Type) UpdateWithStr(in string) error
+func (ut *U_Type) UpdateWithStr(in string) error {
+	return nil
+}

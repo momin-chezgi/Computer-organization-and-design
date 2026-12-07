@@ -26,4 +26,6 @@ func (it I_Type) Concatenate() (string, error) {
 	return (it.OpCode + it.Rd + it.Funct3 + it.Rs1 + it.Imm), nil
 }
 
-func (it *I_Type) UpdateWithStr(in string) error
+func (it *I_Type) UpdateWithStr(in string) error {
+	return nil
+}

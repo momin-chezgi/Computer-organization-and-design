@@ -30,4 +30,6 @@ func (st S_Type) Concatenate() (string, error) {
 	return (s_opCode + st.Imm2 + st.Funct3 + st.Rs1 + st.Rs2 + st.Imm1), nil
 }
 
-func (st *S_Type) UpdateWithStr(in string) error
+func (st *S_Type) UpdateWithStr(in string) error {
+	return nil
+}

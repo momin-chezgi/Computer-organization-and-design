@@ -28,4 +28,6 @@ func (bt B_Type) Concatenate() (string, error) {
 	return (b_opCode + bt.Imm2 + bt.Funct3 + bt.Rs1 + bt.Rs2 + bt.Imm1), nil
 }
 
-func (rt *B_Type) UpdateWithStr(in string) error
+func (rt *B_Type) UpdateWithStr(in string) error {
+	return nil
+}
