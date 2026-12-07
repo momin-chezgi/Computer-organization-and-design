@@ -15,11 +15,13 @@ func TestJTypeUpdateWithStr(t *testing.T) {
 	}
 
 	want := instruction_fmt.J_Type{
-		Imm: "10000",
+		Imm: "00000000000000001000",
 		Rd:  "00000",
 	}
+	// 0 | 000 0001 000 | 0 | 0000 0000 | 0000 0 | 110 1111
+	// 20| 10:1     	|11|	19:12	|	rd   | opCode
 	if instruction != want {
-		t.Errorf("UpdateWithStr() = %#v, want %#v", instruction, want)
+		t.Errorf("UpdateWithStr() = got: %#v, want: %#v", instruction, want)
 	}
 
 	got, err := instruction.Concatenate()
@@ -57,7 +59,7 @@ func TestJTypeUpdateWithStrRejectsInvalidInputWithoutUpdating(t *testing.T) {
 
 func TestJTypeUpdateWithStrRejectsUnsupportedInstruction(t *testing.T) {
 	var instruction instruction_fmt.J_Type
-	err := instruction.UpdateWithStr("sub x1, x2, x3")
+	err := instruction.UpdateWithStr("sub x1, x2")
 	if !errors.Is(err, theInterface.ErrOptionNotSupported) {
 		t.Fatalf("UpdateWithStr() error = %v, want ErrOptionNotSupported", err)
 	}

@@ -64,11 +64,12 @@ func (jt *J_Type) UpdateWithStr(in string) error {
 	if !ok {
 		return fmt.Errorf("invalid destination register %q", rd)
 	}
-	labelInt, err := strconv.Atoi(parts[1][1:])
+	labelInt, err := strconv.Atoi(strings.TrimSpace(parts[1])[1:])
 	if err != nil {
 		return theInterface.ErrInvalidLabel
 	}
 
+	labelInt = 2 * (labelInt - 1)
 	binIntLabel, err := theInterface.Dec2Bin(labelInt, 20)
 	if err != nil {
 		return theInterface.ErrInvalidLabel

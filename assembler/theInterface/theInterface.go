@@ -3,6 +3,7 @@ package theInterface
 import (
 	"errors"
 	"math"
+	"slices"
 	"strconv"
 )
 
@@ -47,7 +48,7 @@ var (
 	ErrInvalidLn          = errors.New("The length of the field is invalid")
 	ErrOptionNotSupported = errors.New("This option is not supported")
 	ErrRegNotSupported    = errors.New("This register is not supported")
-	ErrInvalidLabel       = errors.New("Invalid label name!")
+	ErrInvalidLabel       = errors.New("Invalid label name or format!")
 	ErrIntOverFlow        = errors.New("The integer is bigger than what we expected")
 )
 
@@ -70,5 +71,9 @@ func Dec2Bin(n int, bitNum int) (string, error) {
 		out = append(out, []byte(strconv.Itoa(i%2))...)
 		i /= 2
 	}
+	for len(out) < 20 {
+		out = append(out, '0')
+	}
+	slices.Reverse(out)
 	return string(out), nil
 }
