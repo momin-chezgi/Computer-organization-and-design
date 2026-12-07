@@ -3,6 +3,7 @@ package instruction_fmt
 import (
 	"assembler/theInterface"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -18,8 +19,8 @@ const (
 	j_opCode = "1101111"
 )
 
-var jInstructions = map[string]R_Type{
-	"add": {Funct7: "0000000", Funct3: "000"},
+var jInstructions = map[string]J_Type{
+	"jal": {Imm: "", Rd: ""},
 }
 
 func (jt J_Type) Concatenate() (string, error) {
@@ -59,5 +60,21 @@ func (jt *J_Type) UpdateWithStr(in string) error {
 		return fmt.Errorf("%w: %q", theInterface.ErrOptionNotSupported, head[0])
 	}
 
-	rd, ok := theInterface.Reg2Bin
+	rd, ok := theInterface.Reg2Bin[head[1]]
+	if !ok {
+		return fmt.Errorf("invalid destination register %q", rd)
+	}
+	labelInt, err := strconv.Atoi(parts[1][1:])
+	if err != nil {
+		return theInterface.ErrInvalidLabel
+	}
+
+	binIntLabel, err := theInterface.Dec2Bin(labelInt, 20)
+	if err != nil {
+		return theInterface.ErrInvalidLabel
+	}
+	definition.Rd = rd
+	definition.Imm = binIntLabel
+	*jt = definition
+	return nil
 }

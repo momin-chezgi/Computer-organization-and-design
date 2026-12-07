@@ -1,6 +1,10 @@
 package theInterface
 
-import "errors"
+import (
+	"errors"
+	"math"
+	"strconv"
+)
 
 const ()
 
@@ -42,6 +46,9 @@ var (
 	}
 	ErrInvalidLn          = errors.New("The length of the field is invalid")
 	ErrOptionNotSupported = errors.New("This option is not supported")
+	ErrRegNotSupported    = errors.New("This register is not supported")
+	ErrInvalidLabel       = errors.New("Invalid label name!")
+	ErrIntOverFlow        = errors.New("The integer is bigger than what we expected")
 )
 
 type InstructionFmt interface {
@@ -51,4 +58,17 @@ type InstructionFmt interface {
 	// UpdateWithStr() updates the instruct format from the given string
 	// The string should not contain the lable and the values should be binary
 	UpdateWithStr(in string) error
+}
+
+func Dec2Bin(n int, bitNum int) (string, error) {
+	if n >= int(math.Pow(2.0, float64(bitNum))) {
+		return "", ErrIntOverFlow
+	}
+	i := n
+	var out []byte
+	for i > 0 {
+		out = append(out, []byte(strconv.Itoa(i%2))...)
+		i /= 2
+	}
+	return string(out), nil
 }
