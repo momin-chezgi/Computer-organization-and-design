@@ -50,6 +50,7 @@ var (
 	ErrRegNotSupported    = errors.New("This register is not supported")
 	ErrInvalidLabel       = errors.New("Invalid label name or format!")
 	ErrIntOverFlow        = errors.New("The integer is bigger than what we expected")
+	ErrMalformedInput     = errors.New("Malformed input")
 )
 
 type InstructionFmt interface {
@@ -76,4 +77,13 @@ func Dec2Bin(n int, bitNum int) (string, error) {
 	}
 	slices.Reverse(out)
 	return string(out), nil
+}
+
+func ValidateBin(s string) bool {
+	for _, sub := range s {
+		if sub != '0' && sub != '1' {
+			return false
+		}
+	}
+	return true
 }
