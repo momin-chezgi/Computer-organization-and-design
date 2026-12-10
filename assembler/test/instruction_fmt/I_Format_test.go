@@ -15,17 +15,18 @@ func TestITypeUpdateWithStr(t *testing.T) {
 	}{
 		{
 			name: "add immediate",
-			in:   "addi x9 , x6 , 600",
+			in:   "addi x9 , x6 , 011000000000",
 			want: "01100000000000110000010010010011",
 		},
 		{
 			name: "jump and link register",
-			in:   "jalr x1 , 25 ( x25 )",
+			in:   "jalr x1 , 00011001( x25 )",
+			//0001100111001000000011100111
 			want: "0001100111001000000011100111",
 		},
 		{
 			name: "load word",
-			in:   "lw x0 , 818 ( x25 )",
+			in:   "lw x0 , 001100110010( x25 )",
 			want: "00110011001011001010000000000011",
 		},
 	}

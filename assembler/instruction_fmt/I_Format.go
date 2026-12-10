@@ -27,7 +27,7 @@ func (it I_Type) Concatenate() (string, error) {
 		len(it.OpCode) != 7 {
 		return "", theInterface.ErrInvalidLn
 	}
-	return (it.OpCode + it.Rd + it.Funct3 + it.Rs1 + it.Imm), nil
+	return (it.Imm + it.Rs1 + it.Funct3 + it.Rd + it.OpCode), nil
 }
 
 func (it *I_Type) UpdateWithStr(in string) error {
@@ -37,20 +37,21 @@ func (it *I_Type) UpdateWithStr(in string) error {
 	head := strings.Split(in, " ")[0]
 	switch head {
 	case "addi":
-		splitted := strings.Split(in, " ")
-		if len(splitted) < 6 {
+		splitted := strings.Split(in, ",")
+		if len(splitted) < 3 {
 			return theInterface.ErrInvalidLn
 		}
-		rd, ok := theInterface.Reg2Bin[splitted[1]]
+		secondPart := strings.Split(splitted[0], " ")[1]
+		rd, ok := theInterface.Reg2Bin[strings.TrimSpace(secondPart)]
 		if !ok {
 			return theInterface.ErrMalformedInput
 		}
-		rs, ok := theInterface.Reg2Bin[splitted[3]]
+		rs, ok := theInterface.Reg2Bin[strings.TrimSpace(splitted[1])]
 		if !ok {
 			return theInterface.ErrMalformedInput
 		}
 		// by the time it gives the binary format of immediate
-		imm := splitted[5]
+		imm := strings.TrimSpace(splitted[2])
 		if ok := theInterface.ValidateBin(imm); !ok {
 			return theInterface.ErrMalformedInput
 		}
@@ -61,9 +62,23 @@ func (it *I_Type) UpdateWithStr(in string) error {
 		it.Funct3 = "000"
 		return nil
 	case "jalr":
-		return it.offsetFormats(in)
+		// For Jalr, we need its pc
+		// then we add pc and 4
+		err := it.offsetFormats(in)
+		if err != nil {
+			return err
+		}
+		it.OpCode = "1100111"
+		it.Funct3 = "000"
+		return nil
 	case "lw":
-		return it.offsetFormats(in)
+		err := it.offsetFormats(in)
+		if err != nil {
+			return err
+		}
+		it.OpCode = "0000011"
+		it.Funct3 = "010"
+		return nil
 	}
 	return theInterface.ErrOptionNotSupported
 }
@@ -74,15 +89,21 @@ func (it *I_Type) offsetFormats(in string) error {
 		return theInterface.ErrMalformedInput
 	}
 	head := splitted[0]
-	offset := strings.Split(splitted[1], "(")[0]
-	rs := strings.Split(splitted[1], "(")[1]
+	offset := strings.TrimSpace(strings.Split(splitted[1], "(")[0])
+	rs := strings.TrimSpace(strings.Split(strings.Split(splitted[1], "(")[1], ")")[0])
 	rd := strings.Split(head, " ")[1]
 
+	rsBin, ok := theInterface.Reg2Bin[rs]
+	if !ok {
+		return theInterface.ErrMalformedInput
+	}
+	rdBin, ok := theInterface.Reg2Bin[rd]
+	if !ok {
+		return theInterface.ErrMalformedInput
+	}
 	// some validation checks...
 	it.Imm = offset
-	it.Rs1 = rs
-	it.Rd = rd
-	it.OpCode = "1100111"
-	it.Funct3 = "000"
+	it.Rs1 = rsBin
+	it.Rd = rdBin
 	return nil
 }
