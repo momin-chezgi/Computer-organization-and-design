@@ -16,7 +16,7 @@ func TestSTypeUpdateWithStr(t *testing.T) {
 		{
 			name: "store word",
 			in:   "sw x25 , 000000000101 ( x21 )",
-			want: "00000001100110101001001010100011",
+			want: "00000001100110101010001010100011",
 		},
 		{
 			name: "store word with larger immediate",

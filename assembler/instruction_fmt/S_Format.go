@@ -31,7 +31,7 @@ func (st S_Type) Concatenate() (string, error) {
 		len(st.Imm2) != 5 {
 		return "", theInterface.ErrInvalidLn
 	}
-	return (s_opCode + st.Imm2 + st.Funct3 + st.Rs1 + st.Rs2 + st.Imm1), nil
+	return (st.Imm1 + st.Rs2 + st.Rs1 + st.Funct3 + st.Imm2 + s_opCode), nil
 }
 
 func (st *S_Type) UpdateWithStr(in string) error {
