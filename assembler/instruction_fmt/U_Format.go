@@ -18,10 +18,10 @@ type U_Type struct {
 func (ut U_Type) Concatenate() (string, error) {
 	if len(ut.Imm) != 20 ||
 		len(ut.Rd) != 5 ||
-		len(ut.OpCode) != 6 {
+		len(ut.OpCode) != 7 {
 		return "", theInterface.ErrInvalidLn
 	}
-	return (ut.OpCode + ut.Rd + ut.Imm), nil
+	return (ut.Imm + ut.Rd + ut.OpCode), nil
 }
 
 func (ut *U_Type) UpdateWithStr(in string) error {
