@@ -1,6 +1,10 @@
 package instruction_fmt
 
-import "assembler/theInterface"
+import (
+	"assembler/theInterface"
+	"fmt"
+	"strings"
+)
 
 // U type format
 // names:  [imm[31:12],		 rd,	 opcode]
@@ -21,5 +25,46 @@ func (ut U_Type) Concatenate() (string, error) {
 }
 
 func (ut *U_Type) UpdateWithStr(in string) error {
+	if ut == nil {
+		return fmt.Errorf("cannot update a nil U-format instruction")
+	}
+
+	// Split mnemonic and operands.
+	parts := strings.SplitN(strings.TrimSpace(in), " ", 2)
+	if len(parts) != 2 {
+		return theInterface.ErrMalformedInput
+	}
+	mnemonic := strings.TrimSpace(parts[0])
+	if mnemonic != "lui" {
+		return theInterface.ErrOptionNotSupported
+	}
+
+	// Operands: "x5 , 0x003d1"
+	operands := strings.Split(parts[1], ",")
+	if len(operands) != 2 {
+		return theInterface.ErrMalformedInput
+	}
+
+	rdStr := strings.TrimSpace(operands[0])
+	rdBin, ok := theInterface.Reg2Bin[rdStr]
+	if !ok {
+		return theInterface.ErrRegNotSupported
+	}
+
+	immStr := strings.TrimSpace(operands[1])
+	// For now, only binary immediates are supported (per SPEC.md).
+	if !theInterface.ValidateBin(immStr) {
+		return theInterface.ErrMalformedInput
+	}
+	// U-format immediate is 20 bits.
+	if len(immStr) != 20 {
+		return theInterface.ErrInvalidLn
+	}
+
+	ut.Imm = immStr
+	ut.Rd = rdBin
+	// Opcode for lui is "0110111" (7 bits).
+	ut.OpCode = "0110111"
+
 	return nil
 }
