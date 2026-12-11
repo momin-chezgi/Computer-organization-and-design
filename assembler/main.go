@@ -1,28 +1,48 @@
 package main
 
 import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+
 	"assembler/instruction_fmt"
 	"assembler/theInterface"
-	"errors"
-	"fmt"
-	"strings"
 )
 
 func main() {
-	var n int = 0
-	var err error
-	fmt.Scan(&n)
-	out := make([]string, n)
-	for i := range n {
-		var line string
-		fmt.Scan(&line)
-		out[i], err = compile(line)
-		if err != nil {
-			fmt.Errorf("No %d, %w", i, err)
-		}
+	scanner := bufio.NewScanner(os.Stdin)
+	if !scanner.Scan() {
+		fmt.Fprintln(os.Stderr, "error: missing line count")
+		os.Exit(1)
 	}
-	for i := range n {
-		fmt.Printf("0x%v\n", out[i])
+	var n int
+	if _, err := fmt.Sscanf(scanner.Text(), "%d", &n); err != nil {
+		fmt.Fprintf(os.Stderr, "error: invalid line count: %v\n", err)
+		os.Exit(1)
+	}
+
+	out := make([]string, 0, n)
+	for i := 0; i < n; i++ {
+		if !scanner.Scan() {
+			fmt.Fprintf(os.Stderr, "error: expected %d lines, got %d\n", n, i)
+			os.Exit(1)
+		}
+		line := scanner.Text()
+		compiled, err := compile(line)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "line %d: %v\n", i, err)
+			os.Exit(1)
+		}
+		out = append(out, compiled)
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintf(os.Stderr, "read error: %v\n", err)
+		os.Exit(1)
+	}
+
+	for _, s := range out {
+		fmt.Printf("0x%s\n", s)
 	}
 }
 
@@ -37,18 +57,25 @@ const (
 	swInstr
 )
 
-// 0123456789
-// l1 : addi x20 , x15 , 0x117
-// Our dispatcher function
 func compile(line string) (compiled string, err error) {
-	if line[0:2] == "  " {
-		return "", errors.New("No label is supplied")
+	colonIdx := strings.IndexByte(line, ':')
+	if colonIdx < 0 {
+		return "", fmt.Errorf("missing label (expected 'label:') in %q", line)
 	}
-	if line[3] != ':' {
-		return "", errors.New("The standara format needed")
+
+	label := strings.TrimSpace(line[:colonIdx])
+	if label == "" {
+		return "", fmt.Errorf("empty label before ':' in %q", line)
 	}
-	LastInd := strings.IndexByte(line, ' ')
-	instructionStr := line[5:LastInd]
+
+	instructionPart := strings.TrimSpace(line[colonIdx+1:])
+	if instructionPart == "" {
+		return "", fmt.Errorf("missing instruction after label in %q", line)
+	}
+
+	fields := strings.Fields(instructionPart)
+	mnemonic := fields[0]
+
 	instructionFmt := map[string]int{
 		"add":  addInstr,
 		"addi": addiInstr,
@@ -59,11 +86,13 @@ func compile(line string) (compiled string, err error) {
 		"lw":   lwInstr,
 		"sw":   swInstr,
 	}
-	instructionType, ok := instructionFmt[instructionStr]
+
+	instructionType, ok := instructionFmt[mnemonic]
 	if !ok {
-		return "", fmt.Errorf("unknown instruction %q", instructionStr)
+		return "", fmt.Errorf("unknown instruction %q", mnemonic)
 	}
-	return Str2Machine(line, byte(instructionType))
+
+	return Str2Machine(instructionPart, byte(instructionType))
 }
 
 func Str2Machine(in string, instructionType byte) (string, error) {
@@ -85,15 +114,12 @@ func Str2Machine(in string, instructionType byte) (string, error) {
 		instruction = &instruction_fmt.I_Type{}
 	case swInstr:
 		instruction = &instruction_fmt.S_Type{}
-	}
-	err := instruction.UpdateWithStr(in)
-	if err != nil {
-		return "", err
+	default:
+		return "", fmt.Errorf("unsupported instruction type %d", instructionType)
 	}
 
-	out, err := instruction.Concatenate()
-	if err != nil {
+	if err := instruction.UpdateWithStr(in); err != nil {
 		return "", err
 	}
-	return out, nil
+	return instruction.Concatenate()
 }
