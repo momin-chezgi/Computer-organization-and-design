@@ -36,7 +36,7 @@ func (rt R_Type) Concatenate() (string, error) {
 		len(rt.Rd) != 5 {
 		return "", theInterface.ErrInvalidLn
 	}
-	return (r_opCode + rt.Rd + rt.Funct3 + rt.Rs1 + rt.Rs2 + rt.Funct7), nil
+	return (rt.Funct7 + rt.Rs2 + rt.Rs1 + rt.Funct3 + rt.Rd + r_opCode), nil
 }
 
 // sample:

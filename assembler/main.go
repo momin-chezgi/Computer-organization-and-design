@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"assembler/instruction_fmt"
@@ -34,7 +35,12 @@ func main() {
 			fmt.Fprintf(os.Stderr, "line %d: %v\n", i, err)
 			os.Exit(1)
 		}
-		out = append(out, compiled)
+		hexOut, err := Bin2Hex(compiled)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "line %d: %v\n", i, err)
+			os.Exit(1)
+		}
+		out = append(out, hexOut)
 	}
 	if err := scanner.Err(); err != nil {
 		fmt.Fprintf(os.Stderr, "read error: %v\n", err)
@@ -42,7 +48,7 @@ func main() {
 	}
 
 	for _, s := range out {
-		fmt.Printf("0x%s\n", s)
+		fmt.Println(s)
 	}
 }
 
@@ -122,4 +128,19 @@ func Str2Machine(in string, instructionType byte) (string, error) {
 		return "", err
 	}
 	return instruction.Concatenate()
+}
+
+// BinToHex converts a binary string to a lowercase "0x…" hex string.
+// The binary string must have a non-zero length that is a multiple of 4,
+// so a 32-bit encoding becomes "0x" plus 8 hex digits.
+func Bin2Hex(s string) (string, error) {
+	if len(s) == 0 || len(s)%4 != 0 {
+		return "", fmt.Errorf("binary string length must be a positive multiple of 4, got %d", len(s))
+	}
+	v, err := strconv.ParseUint(s, 2, 64)
+	if err != nil {
+		return "", fmt.Errorf("invalid binary string: %w", err)
+	}
+	width := len(s) / 4 // number of hex digits
+	return fmt.Sprintf("0x%0*x", width, v), nil
 }
