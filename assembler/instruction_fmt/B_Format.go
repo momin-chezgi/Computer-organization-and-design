@@ -30,7 +30,7 @@ func (bt B_Type) Concatenate() (string, error) {
 		len(bt.Imm2) != 5 {
 		return "", theInterface.ErrInvalidLn
 	}
-	return (b_opCode + bt.Imm2 + bt.Funct3 + bt.Rs1 + bt.Rs2 + bt.Imm1), nil
+	return (bt.Imm1 + bt.Rs2 + bt.Rs1 + bt.Funct3 + bt.Imm2 + b_opCode), nil
 }
 
 func (bt *B_Type) UpdateWithStr(in string) error {
