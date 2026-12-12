@@ -52,13 +52,18 @@ func (ut *U_Type) UpdateWithStr(in string) error {
 	}
 
 	immStr := strings.TrimSpace(operands[1])
-	// For now, only binary immediates are supported (per SPEC.md).
-	if !theInterface.ValidateBin(immStr) {
-		return theInterface.ErrMalformedInput
-	}
-	// U-format immediate is 20 bits.
-	if len(immStr) != 20 {
-		return theInterface.ErrInvalidLn
+	// Accept binary immediate (existing behavior) or hexadecimal immediate.
+	if theInterface.ValidateBin(immStr) {
+		// U-format immediate is 20 bits.
+		if len(immStr) != 20 {
+			return theInterface.ErrInvalidLn
+		}
+	} else {
+		converted, err := theInterface.HexImmediateToBinary(immStr, 20)
+		if err != nil {
+			return theInterface.ErrMalformedInput
+		}
+		immStr = converted
 	}
 
 	ut.Imm = immStr

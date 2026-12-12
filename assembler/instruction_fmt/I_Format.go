@@ -50,10 +50,16 @@ func (it *I_Type) UpdateWithStr(in string) error {
 		if !ok {
 			return theInterface.ErrMalformedInput
 		}
-		// by the time it gives the binary format of immediate
+		// Accept binary immediate (existing behavior) or hexadecimal immediate.
 		imm := strings.TrimSpace(splitted[2])
-		if ok := theInterface.ValidateBin(imm); !ok {
-			return theInterface.ErrMalformedInput
+		if theInterface.ValidateBin(imm) {
+			// keep binary as-is
+		} else {
+			converted, err := theInterface.HexImmediateToBinary(imm, 12)
+			if err != nil {
+				return theInterface.ErrMalformedInput
+			}
+			imm = converted
 		}
 		it.Rd = rd
 		it.Rs1 = rs
@@ -101,7 +107,16 @@ func (it *I_Type) offsetFormats(in string) error {
 	if !ok {
 		return theInterface.ErrMalformedInput
 	}
-	// some validation checks...
+	// Accept binary immediate (existing behavior) or hexadecimal immediate.
+	if theInterface.ValidateBin(offset) {
+		// keep binary as-is
+	} else {
+		converted, err := theInterface.HexImmediateToBinary(offset, 12)
+		if err != nil {
+			return theInterface.ErrMalformedInput
+		}
+		offset = converted
+	}
 	it.Imm = offset
 	it.Rs1 = rsBin
 	it.Rd = rdBin

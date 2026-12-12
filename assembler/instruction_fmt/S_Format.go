@@ -76,14 +76,18 @@ func (st *S_Type) UpdateWithStr(in string) error {
 		return theInterface.ErrRegNotSupported
 	}
 
-	// Validate the immediate: for now, only binary strings are accepted.
-	// (The SPEC.md notes that hex will be supported later.)
-	if !theInterface.ValidateBin(immStr) {
-		return theInterface.ErrMalformedInput
-	}
-	// The immediate must be 12 bits (S-format uses imm[11:0]).
-	if len(immStr) != 12 {
-		return theInterface.ErrInvalidLn
+	// Accept binary immediate (existing behavior) or hexadecimal immediate.
+	if theInterface.ValidateBin(immStr) {
+		// The immediate must be 12 bits (S-format uses imm[11:0]).
+		if len(immStr) != 12 {
+			return theInterface.ErrInvalidLn
+		}
+	} else {
+		converted, err := theInterface.HexImmediateToBinary(immStr, 12)
+		if err != nil {
+			return theInterface.ErrMalformedInput
+		}
+		immStr = converted
 	}
 
 	// Split the 12-bit immediate into imm[11:5] (7 bits) and imm[4:0] (5 bits).
