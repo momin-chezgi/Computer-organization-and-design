@@ -35,7 +35,7 @@ func main() {
 			fmt.Fprintf(os.Stderr, "line %d: %v\n", i, err)
 			os.Exit(1)
 		}
-		hexOut, err := Bin2Hex(compiled)
+		hexOut, err := theInterface.Bin2Hex(compiled)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "line %d: %v\n", i, err)
 			os.Exit(1)
