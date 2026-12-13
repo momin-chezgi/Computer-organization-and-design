@@ -2,15 +2,11 @@ package theInterface
 
 import (
 	"errors"
-	"math"
-	"slices"
-	"strconv"
 )
 
-const ()
-
 var (
-	// for U-format, there are more than one OpCodes
+	ProgramCounter int = 0
+
 	Reg2Bin = map[string]string{
 		"x0":  "00000",
 		"x1":  "00001",
@@ -60,30 +56,4 @@ type InstructionFmt interface {
 	// UpdateWithStr() updates the instruct format from the given string
 	// The string should not contain the lable and the values should be binary
 	UpdateWithStr(in string) error
-}
-
-func Dec2Bin(n int, bitNum int) (string, error) {
-	if n >= int(math.Pow(2.0, float64(bitNum))) {
-		return "", ErrIntOverFlow
-	}
-	i := n
-	var out []byte
-	for i > 0 {
-		out = append(out, []byte(strconv.Itoa(i%2))...)
-		i /= 2
-	}
-	for len(out) < 20 {
-		out = append(out, '0')
-	}
-	slices.Reverse(out)
-	return string(out), nil
-}
-
-func ValidateBin(s string) bool {
-	for _, sub := range s {
-		if sub != '0' && sub != '1' {
-			return false
-		}
-	}
-	return true
 }

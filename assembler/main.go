@@ -74,6 +74,12 @@ func compile(line string) (compiled string, err error) {
 		return "", fmt.Errorf("empty label before ':' in %q", line)
 	}
 
+	labelNum, err := strconv.Atoi(label[1:])
+	if err != nil {
+		return "", theInterface.ErrMalformedInput
+	}
+	theInterface.ProgramCounter = labelNum - 1
+
 	instructionPart := strings.TrimSpace(line[colonIdx+1:])
 	if instructionPart == "" {
 		return "", fmt.Errorf("missing instruction after label in %q", line)

@@ -69,11 +69,12 @@ func (jt *J_Type) UpdateWithStr(in string) error {
 		return theInterface.ErrInvalidLabel
 	}
 
-	labelInt = 2 * (labelInt - 1)
-	binIntLabel, err := theInterface.Dec2Bin(labelInt, 20)
-	if err != nil {
-		return theInterface.ErrInvalidLabel
+	half := 2 * (labelInt - 1 - theInterface.ProgramCounter)
+	if half < -(1<<19) || half > (1<<19)-1 {
+		return theInterface.ErrIntOverFlow
 	}
+	binIntLabel := fmt.Sprintf("%020b", uint32(half)&0xFFFFF)
+
 	definition.Rd = rd
 	definition.Imm = binIntLabel
 	*jt = definition

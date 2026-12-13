@@ -70,15 +70,15 @@ func (bt *B_Type) UpdateWithStr(in string) error {
 	}
 
 	// Temporary convention: current instruction is l1.
-	offset := int64(targetIndex-1) * 4
+	offset := int64(targetIndex-1-theInterface.ProgramCounter) * 4
 
 	// B-type branch offsets are signed 13-bit byte offsets.
-	if offset > 4094 {
+	if offset < -4096 || offset > 4094 {
 		return theInterface.ErrIntOverFlow
 	}
 
 	// imm[12:1], with bit 0 implicitly zero.
-	imm := fmt.Sprintf("%013b", offset)
+	imm := fmt.Sprintf("%013b", uint64(offset)&0x1FFF)
 
 	// Split the immediate according to the B-type layout.
 	imm1 := imm[0:1] + imm[2:8]  // imm[12] | imm[10:5]
