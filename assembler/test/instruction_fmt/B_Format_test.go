@@ -96,6 +96,11 @@ func TestBTypeUpdateWithStr(t *testing.T) {
 			input:   "beq x0, l20",
 			wantErr: true,
 		},
+		{
+			name:    "quera test case",
+			input:   "beq x29 , x13 , l3",
+			wantErr: false,
+		},
 	}
 
 	for _, tt := range tests {
