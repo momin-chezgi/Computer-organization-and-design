@@ -1,0 +1,124 @@
+# TASK-BOARD.md — Execution Checklist
+
+This board tracks **when** work happens and its status. Requirements are in
+[SPEC.md](./SPEC.md); architecture and dependencies are in [PLAN.md](./PLAN.md).
+
+## Summary
+
+| ID | Task | Duration | Deps | Status |
+|---|---|---|---|---|
+| T1 | Environment & provided-code audit | 30 min | none | TODO |
+| T2 | CPU skeleton & im/dm/rf instantiations | 45 min | T1 | TODO |
+| T3 | Instruction field extraction | 30 min | T2 | TODO |
+| T4 | Immediate generator (I/S/B/J) | 45 min | T3 | TODO |
+| T5 | Control unit | 45 min | T4 (uses funct3/funct7 from T3) | TODO |
+| T6 | ALU (add/sub/zero) | 30 min | T5 | TODO |
+| T7 | Register file wiring (read/write, x0) | 20 min | T2, T3 | TODO |
+| T8 | Data memory wiring (addr, wdata, rdata) | 20 min | T7 | TODO |
+| T9 | Write-back mux | 15 min | T6, T8 | TODO |
+| T10 | Next-PC logic | 45 min | T4 | TODO |
+| T11 | Integration & per-instruction tests | 60 min | T6, T9, T10 | TODO |
+| T12 | Compliance checklist | 15 min | T11 | TODO |
+
+## WIP limits / status legend
+
+- **TODO** — not started; checkbox stays `[ ]` and `Status: TODO`.
+- **DOING** — actively being worked; `Status: DOING` (keep checkbox open).
+- **BLOCKED** — cannot proceed; `Status: BLOCKED` plus the reason.
+- **DONE** — exit criteria met and verified; tick `[x]` and `Status: DONE`.
+
+WIP limit: at most **2** tasks in DOING per owner. Blocked work is recorded, not
+silently skipped.
+
+Status boxes are updated as work progresses; the checkbox is the source of truth
+for DONE, and the inline `Status:` line carries DOING/BLOCKED detail.
+
+## Task → document traceability
+
+Each task maps to the section that defines its expected result.
+
+| Task | Maps to |
+|---|---|
+| T1 | [PLAN.md](./PLAN.md) §3 |
+| T2 | [SPEC.md](./SPEC.md) §2; [PLAN.md](./PLAN.md) §2.1 |
+| T3 | [SPEC.md](./SPEC.md) §3 |
+| T4 | [SPEC.md](./SPEC.md) §4 |
+| T5 | [SPEC.md](./SPEC.md) §5 |
+| T6 | [SPEC.md](./SPEC.md) §5; [PLAN.md](./PLAN.md) §2.2 |
+| T7 | [SPEC.md](./SPEC.md) §2, §7 |
+| T8 | [PLAN.md](./PLAN.md) §3 |
+| T9 | [PLAN.md](./PLAN.md) §2.3 |
+| T10 | [PLAN.md](./PLAN.md) §2.4 |
+| T11 | [SPEC.md](./SPEC.md) §6 |
+| T12 | [SPEC.md](./SPEC.md) §8 |
+
+## Board
+
+- [ ] **T1 — Environment & provided-code audit** · 30 min
+  - Deps: none
+  - Exit: Written notes answering every open question in [PLAN.md](./PLAN.md) §3. No code written yet.
+  - Status: TODO
+
+- [ ] **T2 — CPU skeleton & im/dm/rf instantiations** · 45 min
+  - Deps: T1
+  - Exit: Compiles; PC walks 0, 4, 8, ... past reset.
+  - Status: TODO
+
+- [ ] **T3 — Instruction field extraction** · 30 min
+  - Deps: T2
+  - Exit: opcode/rd/funct3/rs1/rs2/funct7 slices all wired.
+  - Status: TODO
+
+- [ ] **T4 — Immediate generator (I/S/B/J)** · 45 min
+  - Deps: T3
+  - Exit: Each format unit-tested by hand on a known instruction.
+  - Status: TODO
+
+- [ ] **T5 — Control unit** · 45 min
+  - Deps: T4 (uses funct3/funct7 from T3)
+  - Exit: Waveform shows correct control signals per opcode.
+  - Status: TODO
+
+- [ ] **T6 — ALU (add/sub/zero)** · 30 min
+  - Deps: T5
+  - Exit: ALU result correct for all 8 instructions.
+  - Status: TODO
+
+- [ ] **T7 — Register file wiring (read/write, x0)** · 20 min
+  - Deps: T2, T3
+  - Exit: `add x1,x2,x3` produces correct sum in x1.
+  - Status: TODO
+
+- [ ] **T8 — Data memory wiring (addr, wdata, rdata)** · 20 min
+  - Deps: T7
+  - Exit: `sw` then `lw` round-trips correctly.
+  - Status: TODO
+
+- [ ] **T9 — Write-back mux** · 15 min
+  - Deps: T6, T8
+  - Exit: All 3 WB sources observable in waveform.
+  - Status: TODO
+
+- [ ] **T10 — Next-PC logic** · 45 min
+  - Deps: T4
+  - Exit: Each branch/jump type redirects PC to the right target.
+  - Status: TODO
+
+- [ ] **T11 — Integration & per-instruction tests** · 60 min
+  - Deps: T6, T9, T10
+  - Exit: All 8 rows of [SPEC.md](./SPEC.md) §6 TEST MATRIX pass.
+  - Status: TODO
+
+- [ ] **T12 — Compliance checklist** · 15 min
+  - Deps: T11
+  - Exit: All boxes in [SPEC.md](./SPEC.md) §8 COMPLIANCE CHECKLIST ticked.
+  - Status: TODO
+
+## How to use this board
+
+Work top-down through the dependency graph in [PLAN.md](./PLAN.md) §4. Start a
+task only when its deps are DONE; set its `Status:` to DOING and leave the
+checkbox open. When the exit criterion is verified by a simulation or waveform,
+tick `[x]` and set `Status: DONE`. If an answer from T1 is missing, mark the task
+BLOCKED with the exact question — never guess. Update the Summary table in the
+same edit so the board stays internally consistent.
