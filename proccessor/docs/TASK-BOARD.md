@@ -7,14 +7,14 @@ This board tracks **when** work happens and its status. Requirements are in
 
 | ID | Task | Duration | Deps | Status |
 |---|---|---|---|---|
-| T1 | Environment & provided-code audit | 30 min | none | TODO |
+| T1 | Environment & provided-code audit | 30 min | none | DONE |
 | T2 | CPU skeleton & im/dm/rf instantiations | 45 min | T1 | TODO |
 | T3 | Instruction field extraction | 30 min | T2 | TODO |
 | T4 | Immediate generator (I/S/B/J) | 45 min | T3 | TODO |
 | T5 | Control unit | 45 min | T4 (uses funct3/funct7 from T3) | TODO |
 | T6 | ALU (add/sub/zero) | 30 min | T5 | TODO |
 | T7 | Register file wiring (read/write, x0) | 20 min | T2, T3 | TODO |
-| T8 | Data memory wiring (addr, wdata, rdata) | 20 min | T7 | TODO |
+| T8 | Data memory wiring (addr, wdata, rdata, MemRead) | 20 min | T7 | TODO |
 | T9 | Write-back mux | 15 min | T6, T8 | TODO |
 | T10 | Next-PC logic | 45 min | T4 | TODO |
 | T11 | Integration & per-instruction tests | 60 min | T6, T9, T10 | TODO |
@@ -46,7 +46,7 @@ Each task maps to the section that defines its expected result.
 | T5 | [SPEC.md](./SPEC.md) §5 |
 | T6 | [SPEC.md](./SPEC.md) §5; [PLAN.md](./PLAN.md) §2.2 |
 | T7 | [SPEC.md](./SPEC.md) §2, §7 |
-| T8 | [PLAN.md](./PLAN.md) §3 |
+| T8 | [PLAN.md](./PLAN.md) §3, §2.5 |
 | T9 | [PLAN.md](./PLAN.md) §2.3 |
 | T10 | [PLAN.md](./PLAN.md) §2.4 |
 | T11 | [SPEC.md](./SPEC.md) §6 |
@@ -54,10 +54,10 @@ Each task maps to the section that defines its expected result.
 
 ## Board
 
-- [ ] **T1 — Environment & provided-code audit** · 30 min
+- [x] **T1 — Environment & provided-code audit** · 30 min
   - Deps: none
-  - Exit: Written notes answering every open question in [PLAN.md](./PLAN.md) §3. No code written yet.
-  - Status: TODO
+  - Exit: Written notes answering every open question in [PLAN.md](./PLAN.md) §3. Findings recorded in [PLAN.md](./PLAN.md) §3.
+  - Status: DONE
 
 - [ ] **T2 — CPU skeleton & im/dm/rf instantiations** · 45 min
   - Deps: T1
@@ -76,7 +76,7 @@ Each task maps to the section that defines its expected result.
 
 - [ ] **T5 — Control unit** · 45 min
   - Deps: T4 (uses funct3/funct7 from T3)
-  - Exit: Waveform shows correct control signals per opcode.
+  - Exit: Waveform shows correct control signals per opcode: `RegWrite`, `ALUSrc`, `MemWrite`, `MemRead`, `MemToReg`, `Jump`, `Branch`, `ALUOp` (see [SPEC.md](./SPEC.md) §5 and [PLAN.md](./PLAN.md) §2.5).
   - Status: TODO
 
 - [ ] **T6 — ALU (add/sub/zero)** · 30 min
@@ -89,9 +89,9 @@ Each task maps to the section that defines its expected result.
   - Exit: `add x1,x2,x3` produces correct sum in x1.
   - Status: TODO
 
-- [ ] **T8 — Data memory wiring (addr, wdata, rdata)** · 20 min
+- [ ] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** · 20 min
   - Deps: T7
-  - Exit: `sw` then `lw` round-trips correctly.
+  - Exit: `sw` then `lw` round-trips correctly; `dm` uses byte-addressed `aluResult` directly, `rs2_val` as write data, synchronous `MemWrite` for `sw`, and combinational `MemRead` for `lw`.
   - Status: TODO
 
 - [ ] **T9 — Write-back mux** · 15 min
@@ -101,7 +101,7 @@ Each task maps to the section that defines its expected result.
 
 - [ ] **T10 — Next-PC logic** · 45 min
   - Deps: T4
-  - Exit: Each branch/jump type redirects PC to the right target.
+  - Exit: Each branch/jump type redirects PC to the right target; `beq` uses `Branch & zero` (ALU `sub` result zero), `jalr` clears bit 0, `jal`/`jalr` write `PC+4` as link value.
   - Status: TODO
 
 - [ ] **T11 — Integration & per-instruction tests** · 60 min
