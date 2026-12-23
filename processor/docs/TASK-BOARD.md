@@ -7,6 +7,7 @@ This board tracks **when** work happens and its status. Requirements are in
 
 | ID | Task | Deps | Status |
 |---|---|---|---|---|
+| T0 | Installing the required apps and extensions | none | TODO |
 | T1 | Environment & provided-code audit  | none | DONE |
 | T2 | CPU skeleton & im/dm/rf instantiations  | T1 | TODO |
 | T3 | Instruction field extraction | T2 | TODO |
@@ -39,6 +40,7 @@ Each task maps to the section that defines its expected result.
 
 | Task | Maps to |
 |---|---|
+| T0 | [SPEC.md](./SPEC.md) §6 | 
 | T1 | [PLAN.md](./PLAN.md) §3 |
 | T2 | [SPEC.md](./SPEC.md) §2; [PLAN.md](./PLAN.md) §2.1 |
 | T3 | [SPEC.md](./SPEC.md) §3 |
@@ -54,62 +56,67 @@ Each task maps to the section that defines its expected result.
 
 ## Board
 
-- [x] **T1 — Environment & provided-code audit** · 30 min
+- [ ] **T0 - Installing the required apps and extensions**
+  - Deps: none
+  - Exit: Icarus Verilog, Verilog-HDL/SystemVerilog extension for VSCode and GTKWave installed at the machine you're working with.
+  - Status: TODO
+
+- [x] **T1 — Environment & provided-code audit** 
   - Deps: none
   - Exit: Written notes answering every open question in [PLAN.md](./PLAN.md) §3. Findings recorded in [PLAN.md](./PLAN.md) §3.
   - Status: DONE
 
-- [ ] **T2 — CPU skeleton & im/dm/rf instantiations** · 45 min
+- [ ] **T2 — CPU skeleton & im/dm/rf instantiations** 
   - Deps: T1
   - Exit: Compiles; PC walks 0, 4, 8, ... past reset.
   - Status: TODO
 
-- [ ] **T3 — Instruction field extraction** · 30 min
+- [ ] **T3 — Instruction field extraction** 
   - Deps: T2
   - Exit: opcode/rd/funct3/rs1/rs2/funct7 slices all wired.
   - Status: TODO
 
-- [ ] **T4 — Immediate generator (I/S/B/J)** · 45 min
+- [ ] **T4 — Immediate generator (I/S/B/J)** 
   - Deps: T3
   - Exit: Each format unit-tested by hand on a known instruction.
   - Status: TODO
 
-- [ ] **T5 — Control unit** · 45 min
+- [ ] **T5 — Control unit** 
   - Deps: T4 (uses funct3/funct7 from T3)
   - Exit: Waveform shows correct control signals per opcode: `RegWrite`, `ALUSrc`, `MemWrite`, `MemRead`, `MemToReg`, `Jump`, `Branch`, `ALUOp` (see [SPEC.md](./SPEC.md) §5 and [PLAN.md](./PLAN.md) §2.5).
   - Status: TODO
 
-- [ ] **T6 — ALU (add/sub/zero)** · 30 min
+- [ ] **T6 — ALU (add/sub/zero)** 
   - Deps: T5
   - Exit: ALU result correct for all 8 instructions.
   - Status: TODO
 
-- [ ] **T7 — Register file wiring (read/write, x0)** · 20 min
+- [ ] **T7 — Register file wiring (read/write, x0)** 
   - Deps: T2, T3
   - Exit: `add x1,x2,x3` produces correct sum in x1.
   - Status: TODO
 
-- [ ] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** · 20 min
+- [ ] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** 
   - Deps: T7
   - Exit: `sw` then `lw` round-trips correctly; `dm` uses byte-addressed `aluResult` directly, `rs2_val` as write data, synchronous `MemWrite` for `sw`, and combinational `MemRead` for `lw`.
   - Status: TODO
 
-- [ ] **T9 — Write-back mux** · 15 min
+- [ ] **T9 — Write-back mux** 
   - Deps: T6, T8
   - Exit: All 3 WB sources observable in waveform.
   - Status: TODO
 
-- [ ] **T10 — Next-PC logic** · 45 min
+- [ ] **T10 — Next-PC logic** 
   - Deps: T4
   - Exit: Each branch/jump type redirects PC to the right target; `beq` uses `Branch & zero` (ALU `sub` result zero), `jalr` clears bit 0, `jal`/`jalr` write `PC+4` as link value.
   - Status: TODO
 
-- [ ] **T11 — Integration & per-instruction tests** · 60 min
+- [ ] **T11 — Integration & per-instruction tests**
   - Deps: T6, T9, T10
   - Exit: All 8 rows of [SPEC.md](./SPEC.md) §6 TEST MATRIX pass.
   - Status: TODO
 
-- [ ] **T12 — Compliance checklist** · 15 min
+- [ ] **T12 — Compliance checklist** 
   - Deps: T11
   - Exit: All boxes in [SPEC.md](./SPEC.md) §8 COMPLIANCE CHECKLIST ticked.
   - Status: TODO

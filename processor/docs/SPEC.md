@@ -108,7 +108,7 @@ Notes:
 
 ## 6. TEST MATRIX
 
-Simulate with ModelSim or Icarus Verilog. A `.do` script or assertions may check
+Simulate with Icarus Verilog. A `.do` script or assertions may check
 final memory/register state.
 
 | Instruction | Sketch program | Expected result |
