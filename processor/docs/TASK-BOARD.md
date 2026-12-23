@@ -7,7 +7,7 @@ This board tracks **when** work happens and its status. Requirements are in
 
 | ID | Task | Deps | Status |
 |---|---|---|---|---|
-| T0 | Installing the required apps and extensions | none | TODO |
+| T0 | Installing the required apps and extensions | none | DONE |
 | T1 | Environment & provided-code audit  | none | DONE |
 | T2 | CPU skeleton & im/dm/rf instantiations  | T1 | TODO |
 | T3 | Instruction field extraction | T2 | TODO |
@@ -56,10 +56,10 @@ Each task maps to the section that defines its expected result.
 
 ## Board
 
-- [ ] **T0 - Installing the required apps and extensions**
+- [x] **T0 - Installing the required apps and extensions**
   - Deps: none
   - Exit: Icarus Verilog, Verilog-HDL/SystemVerilog extension for VSCode and GTKWave installed at the machine you're working with.
-  - Status: TODO
+  - Status: DONE
 
 - [x] **T1 — Environment & provided-code audit** 
   - Deps: none
