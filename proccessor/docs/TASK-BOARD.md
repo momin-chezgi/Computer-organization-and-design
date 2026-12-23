@@ -5,20 +5,20 @@ This board tracks **when** work happens and its status. Requirements are in
 
 ## Summary
 
-| ID | Task | Duration | Deps | Status |
+| ID | Task | Deps | Status |
 |---|---|---|---|---|
-| T1 | Environment & provided-code audit | 30 min | none | DONE |
-| T2 | CPU skeleton & im/dm/rf instantiations | 45 min | T1 | TODO |
-| T3 | Instruction field extraction | 30 min | T2 | TODO |
-| T4 | Immediate generator (I/S/B/J) | 45 min | T3 | TODO |
-| T5 | Control unit | 45 min | T4 (uses funct3/funct7 from T3) | TODO |
-| T6 | ALU (add/sub/zero) | 30 min | T5 | TODO |
-| T7 | Register file wiring (read/write, x0) | 20 min | T2, T3 | TODO |
-| T8 | Data memory wiring (addr, wdata, rdata, MemRead) | 20 min | T7 | TODO |
-| T9 | Write-back mux | 15 min | T6, T8 | TODO |
-| T10 | Next-PC logic | 45 min | T4 | TODO |
-| T11 | Integration & per-instruction tests | 60 min | T6, T9, T10 | TODO |
-| T12 | Compliance checklist | 15 min | T11 | TODO |
+| T1 | Environment & provided-code audit  | none | DONE |
+| T2 | CPU skeleton & im/dm/rf instantiations  | T1 | TODO |
+| T3 | Instruction field extraction | T2 | TODO |
+| T4 | Immediate generator (I/S/B/J)  | T3 | TODO |
+| T5 | Control unit | T4 (uses funct3/funct7 from T3) | TODO |
+| T6 | ALU (add/sub/zero) | T5 | TODO |
+| T7 | Register file wiring (read/write, x0) | T2, T3 | TODO |
+| T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | TODO |
+| T9 | Write-back mux | T6, T8 | TODO |
+| T10 | Next-PC logic | T4 | TODO |
+| T11 | Integration & per-instruction tests | T6, T9, T10 | TODO |
+| T12 | Compliance checklist | T11 | TODO |
 
 ## WIP limits / status legend
 
