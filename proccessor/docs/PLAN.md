@@ -189,16 +189,7 @@ T-numbers refer to [TASK-BOARD.md](./TASK-BOARD.md).
 - **Phase C — Datapath (T7–T10):** rf, dm, WB mux, next-PC.
 - **Phase D — Integration (T11–T12):** per-instruction tests, compliance.
 
-## 6. TEAM SPLIT (optional suggestion)
-
-| Owner | Tasks |
-|---|---|
-| Owner A | T1, T2, T3, T12 (foundation + integration + compliance) |
-| Owner B | T4, T5, T6 (decode + control + ALU) |
-| Owner C | T7, T8, T9, T10 (datapath muxes + next-PC) |
-| All | T11 (cross-test) |
-
-## 7. DEFINITION OF DONE
+## 6. DEFINITION OF DONE
 
 The processor is done when a clean compile runs all eight rows of the
 [SPEC.md](./SPEC.md) §6 test matrix correctly in simulation, every box in the
