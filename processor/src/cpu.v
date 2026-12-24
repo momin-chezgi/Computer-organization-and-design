@@ -3,7 +3,7 @@ module cpu (input clk, rst);
     // only supports the add instruction
     wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
     wire [31:0] immI, immS, immB, immJ, imm; // T4: generated here, consumed in T5/T6 (ALU) and T10 (next-PC)
-    wire regWrite;
+    wire regWrite, aluSrc, memWrite, memRead, memToReg, jump, branch, aluSub;
     wire [4:0] rs1, rs2, rd;
     wire [6:0] opcode, funct7;
     wire [2:0] funct3;
@@ -24,9 +24,27 @@ module cpu (input clk, rst);
     assign aluIn1 = rdData1;
     assign aluIn2 = rdData2;
     
-    // control unit
-    assign regWrite = 1'b1;
-    assign aluControl = 2'b00;
+    assign regWrite = (opcode == 7'b0110011) || // add, sub
+                      (opcode == 7'b0010011) || // addi
+                      (opcode == 7'b0000011) || // lw
+                      (opcode == 7'b1101111) || // jal
+                      (opcode == 7'b1100111);   // jalr (sw, beq: 0)
+    assign aluSrc   = (opcode == 7'b0010011) || // addi: imm is 2nd operand
+                      (opcode == 7'b0000011) || // lw:   rs1 + immI = address
+                      (opcode == 7'b0100011) || // sw:   rs1 + immS = address
+                      (opcode == 7'b1100111);   // jalr: rs1 + immI = target
+    assign memWrite = (opcode == 7'b0100011);   // sw only
+    assign memRead  = (opcode == 7'b0000011);   // lw only (see PLAN.md S2.5)
+    assign memToReg = (opcode == 7'b0000011);   // lw only (0 for sw: deterministic don't-care)
+    assign jump     = (opcode == 7'b1101111) || // jal
+                      (opcode == 7'b1100111);   // jalr
+    assign branch   = (opcode == 7'b1100011);   // beq only
+    // ALUOp: sub for beq (zero flag then means rs1 == rs2) and for the
+    // R-type sub, which shares opcode/funct3 with add and differs only in
+    // funct7[5] (instr[30]: 0100000 vs 0000000).
+    assign aluSub   = (opcode == 7'b1100011) ||
+                      ((opcode == 7'b0110011) && (funct3 == 3'b000) && funct7[5]);
+    assign aluControl = aluSub ? 2'b01 : 2'b00; // alu.v encoding: 0 = add, 1 = sub
     // end of control unit
 
     register PC (.clk(clk), .rst(rst), .d(pcIn), .q(pcOut));
