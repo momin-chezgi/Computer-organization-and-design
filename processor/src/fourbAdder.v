@@ -1,4 +1,4 @@
-module adder (input [3:0] a, b, output [3:0] s, output cout);
+module fourbAdder (input [3:0] a, b, output [3:0] s, output cout);
     fulladder f0 (
         .a(a[0]),
         .b(b[0]),

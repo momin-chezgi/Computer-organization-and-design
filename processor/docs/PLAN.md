@@ -146,7 +146,7 @@ this wiring.
 ## 3. PROVIDED-MODULE CONVENTIONS — T1 AUDIT FINDINGS
 
 Verified by inspecting `instructionMemory.v`, `dataMemory.v`,
-`RegisterFile.v`, and `register.v` on 2026-12-23. Do not modify these
+`registerFile.v`, and `register.v` on 2026-12-23. Do not modify these
 provided modules or their `cells` arrays.
 
 - [x] Reads are **combinationally** driven in `im` (continuous assigns), `dm`
