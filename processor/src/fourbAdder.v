@@ -1,4 +1,5 @@
 module fourbAdder (input [3:0] a, b, output [3:0] s, output cout);
+    wire w0, w1, w2; // carries between f0->f1, f1->f2, f2->f3
     fulladder f0 (
         .a(a[0]),
         .b(b[0]),
