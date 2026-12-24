@@ -11,7 +11,7 @@ This board tracks **when** work happens and its status. Requirements are in
 | T1 | Environment & provided-code audit  | none | DONE |
 | T2 | CPU skeleton & im/dm/rf instantiations  | T1 | DONE |
 | T3 | Instruction field extraction | T2 | DONE |
-| T4 | Immediate generator (I/S/B/J)  | T3 | TODO |
+| T4 | Immediate generator (I/S/B/J)  | T3 | DONE |
 | T5 | Control unit | T4 (uses funct3/funct7 from T3) | TODO |
 | T6 | ALU (add/sub/zero) | T5 | TODO |
 | T7 | Register file wiring (read/write, x0) | T2, T3 | TODO |
@@ -76,10 +76,10 @@ Each task maps to the section that defines its expected result.
   - Exit: opcode/rd/funct3/rs1/rs2/funct7 slices all wired.
   - Status: DONE
 
-- [ ] **T4 — Immediate generator (I/S/B/J)** 
+- [x] **T4 — Immediate generator (I/S/B/J)** 
   - Deps: T3
   - Exit: Each format unit-tested by hand on a known instruction.
-  - Status: TODO
+  - Status: DONE
 
 - [ ] **T5 — Control unit** 
   - Deps: T4 (uses funct3/funct7 from T3)
