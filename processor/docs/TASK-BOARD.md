@@ -10,7 +10,7 @@ This board tracks **when** work happens and its status. Requirements are in
 | T0 | Installing the required apps and extensions | none | DONE |
 | T1 | Environment & provided-code audit  | none | DONE |
 | T2 | CPU skeleton & im/dm/rf instantiations  | T1 | DONE |
-| T3 | Instruction field extraction | T2 | TODO |
+| T3 | Instruction field extraction | T2 | DONE |
 | T4 | Immediate generator (I/S/B/J)  | T3 | TODO |
 | T5 | Control unit | T4 (uses funct3/funct7 from T3) | TODO |
 | T6 | ALU (add/sub/zero) | T5 | TODO |
@@ -71,10 +71,10 @@ Each task maps to the section that defines its expected result.
   - Exit: Compiles; PC walks 0, 4, 8, ... past reset.
   - Status: DONE
 
-- [ ] **T3 — Instruction field extraction** 
+- [x] **T3 — Instruction field extraction** 
   - Deps: T2
   - Exit: opcode/rd/funct3/rs1/rs2/funct7 slices all wired.
-  - Status: TODO
+  - Status: DONE
 
 - [ ] **T4 — Immediate generator (I/S/B/J)** 
   - Deps: T3

@@ -21,6 +21,13 @@ module cpu_tb;
         end
 
         rst = 0;
+        
+        if (dut.opcode !== 7'b0110011 || dut.rd !== 5'd1 || dut.funct3 !== 3'b000 ||
+            dut.rs1 !== 5'd2 || dut.rs2 !== 5'd3 || dut.funct7 !== 7'b0000000) begin
+            errors = errors + 1;
+            $display("FAIL: fields opcode=%b rd=%0d funct3=%b rs1=%0d rs2=%0d funct7=%b",
+             dut.opcode, dut.rd, dut.funct3, dut.rs1, dut.rs2, dut.funct7);
+        end
 
         // Each iteration checks the current PC, then applies one clock edge.
         // T2 skeleton next-PC is always pcOut + 4, so PC walks 0, 4, 8, ...

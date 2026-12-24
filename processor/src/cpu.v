@@ -4,6 +4,8 @@ module cpu (input clk, rst);
     wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
     wire regWrite;
     wire [4:0] rs1, rs2, rd;
+    wire [6:0] opcode, funct7;
+    wire [2:0] funct3;
     wire [1:0] aluControl;
 
     assign pcIn = pcOut + 4; // T2 skeleton: sequential fetch only; next-PC logic is T10
@@ -11,6 +13,11 @@ module cpu (input clk, rst);
     assign rs1 = instruction [19:15];
     assign rs2 = instruction [24:20];
     assign rd = instruction [11:7];
+
+    assign opcode = instruction[6:0];
+    assign funct3 = instruction[14:12];
+    assign funct7 = instruction[31:25];
+
     assign wrData = aluOut;
     
     assign aluIn1 = rdData1;
