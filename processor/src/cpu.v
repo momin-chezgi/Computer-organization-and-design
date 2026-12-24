@@ -2,6 +2,7 @@ module cpu (input clk, rst);
 
     // only supports the add instruction
     wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
+    wire [31:0] immI, immS, immB, immJ, imm; // T4: generated here, consumed in T5/T6 (ALU) and T10 (next-PC)
     wire regWrite;
     wire [4:0] rs1, rs2, rd;
     wire [6:0] opcode, funct7;
@@ -58,5 +59,8 @@ module cpu (input clk, rst);
     );
 
     alu aluInstance (.a(aluIn1), .b(aluIn2), .c(aluControl), .o(aluOut));
+
+    immGen immGenInstance (.instruction(instruction),
+                           .immI(immI), .immS(immS), .immB(immB), .immJ(immJ), .imm(imm));
 
 endmodule
