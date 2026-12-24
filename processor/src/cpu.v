@@ -1,13 +1,12 @@
 module cpu (input clk, rst);
 
     // only supports the add instruction
-    wire [31:0] pcOut, pcIn, addressIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2;
+    wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
     wire regWrite;
     wire [4:0] rs1, rs2, rd;
     wire [1:0] aluControl;
 
-    assign pcIn = pcOut + 4;
-    assign addressIn = pcOut;
+    assign pcIn = pcOut + 4; // T2 skeleton: sequential fetch only; next-PC logic is T10
 
     assign rs1 = instruction [19:15];
     assign rs2 = instruction [24:20];
@@ -25,8 +24,19 @@ module cpu (input clk, rst);
     register PC (.clk(clk), .rst(rst), .d(pcIn), .q(pcOut));
 
     instructionMemory im (
-        .addressIn (addressIn),
+        .addressIn (pcOut),
         .instruction (instruction)
+    );
+
+    // T2 skeleton: dm instantiated as-is but held inactive (no reads/writes).
+    // Address/data/control wiring is implemented in T8.
+    dataMemory dm (
+        .clk (clk),
+        .addressIn (32'd0),
+        .dataIn (32'd0),
+        .memWrite (1'b0),
+        .memRead (1'b0),
+        .dataOut (dmDataOut)
     );
 
     RegisterFile rf (
