@@ -12,7 +12,7 @@ This board tracks **when** work happens and its status. Requirements are in
 | T2 | CPU skeleton & im/dm/rf instantiations  | T1 | DONE |
 | T3 | Instruction field extraction | T2 | DONE |
 | T4 | Immediate generator (I/S/B/J)  | T3 | DONE |
-| T5 | Control unit | T4 (uses funct3/funct7 from T3) | TODO |
+| T5 | Control unit | T4 (uses funct3/funct7 from T3) | DONE |
 | T6 | ALU (add/sub/zero) | T5 | TODO |
 | T7 | Register file wiring (read/write, x0) | T2, T3 | TODO |
 | T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | TODO |
@@ -81,10 +81,10 @@ Each task maps to the section that defines its expected result.
   - Exit: Each format unit-tested by hand on a known instruction.
   - Status: DONE
 
-- [ ] **T5 — Control unit** 
+- [x] **T5 — Control unit** 
   - Deps: T4 (uses funct3/funct7 from T3)
   - Exit: Waveform shows correct control signals per opcode: `RegWrite`, `ALUSrc`, `MemWrite`, `MemRead`, `MemToReg`, `Jump`, `Branch`, `ALUOp` (see [SPEC.md](./SPEC.md) §5 and [PLAN.md](./PLAN.md) §2.5).
-  - Status: TODO
+  - Status: DONE (verified 2026-12-24: 8-opcode assertion testbench over `add/sub/addi/lw/sw/jal/jalr/beq` in sequence — all control vectors match SPEC §5 plus `MemRead=1` only for `lw`; existing `cpu_tb` PC-walk still passes)
 
 - [ ] **T6 — ALU (add/sub/zero)** 
   - Deps: T5
