@@ -39,11 +39,13 @@ module cpu (input clk, rst);
     assign funct3 = instruction[14:12];
     assign funct7 = instruction[31:25];
 
-    // Write-back source: Jump (jal/jalr) selects the link value pcPlus4
-    // The remaining source, dmDataOut
-    // for lw under MemToReg, is T9 and lands with T8 - until then aluOut is
-    // correct for add/sub/addi, the instructions T7 verifies.
-    assign wrData = jump ? pcPlus4 : aluOut;
+    // T9 - write-back mux (PLAN.md S2.3), 3 sources:
+    //   jump (jal/jalr) -> pcPlus4 (link)   [T10 slice, kept]
+    //   lw (MemToReg)   -> dmDataOut        [new in T9]
+    //   else            -> aluOut (add/sub/addi)
+    // Jump and MemToReg are opcode-exclusive (jal/jalr vs lw), so priority
+    // between them never actually arbitrates; jump first keeps intent clear.
+    assign wrData = jump ? pcPlus4 : memToReg ? dmDataOut : aluOut;
 
     // T7 - x0 hardwiring, done here in cpu because the provided RegisterFile
     // does not do it (PLAN.md S3): it reads/writes cells[0] like any other
@@ -89,14 +91,16 @@ module cpu (input clk, rst);
         .instruction (instruction)
     );
 
-    // T2 skeleton: dm instantiated as-is but held inactive (no reads/writes).
-    // Address/data/control wiring is implemented in T8.
+    // T8 - data memory wiring. dm is byte-addressed (PLAN.md S3), so
+    // aluResult goes in unshifted; rs2Val is the stored data. Writes are
+    // synchronous inside dm (posedge clk, only while memWrite=sw); reads
+    // are combinational but gated by memRead=lw, else dmDataOut=0 (S2.5).
     dataMemory dm (
         .clk (clk),
-        .addressIn (32'd0),
-        .dataIn (32'd0),
-        .memWrite (1'b0),
-        .memRead (1'b0),
+        .addressIn (aluOut),
+        .dataIn (rs2Val),
+        .memWrite (memWrite),
+        .memRead (memRead),
         .dataOut (dmDataOut)
     );
 
