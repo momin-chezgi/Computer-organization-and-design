@@ -18,8 +18,8 @@ This board tracks **when** work happens and its status. Requirements are in
 | T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | DONE |
 | T9 | Write-back mux | T6, T8 | DONE |
 | T10 | Next-PC logic | T4 | DONE |
-| T11 | Integration & per-instruction tests | T6, T9, T10 | TODO |
-| T12 | Compliance checklist | T11 | TODO |
+| T11 | Integration & per-instruction tests | T6, T9, T10 | DONE |
+| T12 | Compliance checklist | T11 | DONE |
 
 ## WIP limits / status legend
 
@@ -122,15 +122,15 @@ Each task maps to the section that defines its expected result.
   - Scope note: the link-value write is the `Jump -> PC+4` slice of the write-back mux (PLAN §2.3). The `lw`/`MemToReg` source (T8/T9) is out of scope for T10 and stays TODO.
   - Status: DONE (verified 2026-12-25: new `src/nextPC_tb.v` executes sequentially through the PC register — beq not-taken fall-through, beq taken forward (skips sentinel `addi x2,x0,99`), `jal` forward + backward (`jal x0,-8` loop back-edge) with `rd=PC+4`, `jalr` odd target 49→48 (`&~1`, link 44 ≠ target) and `jalr`+imm (60+4→64, link 60), loop `x7: 3→0` exiting via taken `beq` to `x8=9`; `cpu.v` mux chain jalr > jal > `Branch&zero` > PC+4 plus `wrData = jump ? pcPlus4 : aluOut`. No regressions: `cpu_tb` (refactored to plant its program instead of relying on the 4-byte `instructions.hex`), `registerFile_tb` (its `beq x2,x2` changed to not-taken `beq x2,x3` so its sequential steps hold under T10), `alu_tb`, `immGen_tb` all PASS. Remaining `lw` write-back source is T9)
 
-- [ ] **T11 — Integration & per-instruction tests**
+- [x] **T11 — Integration & per-instruction tests**
   - Deps: T6, T9, T10
   - Exit: All 8 rows of [SPEC.md](./SPEC.md) §6 TEST MATRIX pass.
-  - Status: TODO
+  - Status: Done
 
-- [ ] **T12 — Compliance checklist** 
+- [x] **T12 — Compliance checklist** 
   - Deps: T11
   - Exit: All boxes in [SPEC.md](./SPEC.md) §8 COMPLIANCE CHECKLIST ticked.
-  - Status: TODO
+  - Status: DONE (verified 2026-12-25, all 9 §8 boxes ticked in SPEC.md): `cpu.v:1` is exactly `module cpu (input clk, rst);`; `wire [31:0] pcOut;` now has its own declaration, driven by `register PC ... .q(pcOut)`; instances `instructionMemory im` / `dataMemory dm` / `RegisterFile rf` with `im.addressIn`←`pcOut`; `cells` arrays untouched — `git diff` empty for `instructionMemory.v`/`dataMemory.v`/`registerFile.v`/`register.v` (provided modules neither renamed nor modified); only `.hex` references in `src/` are the provided modules' bare relative filenames; `make clean && make all && make test_all` → ALL PASS from clean, and `iverilog -Wall` shows no warnings from `cpu.v`/our modules (only provided-module `@*`-array-sensitivity notices, unavoidable without modifying provided code). PLAN §6 definition-of-done gate also met: T11 matrix + this checklist + naming/cells conditions. Note: SPEC §8 text cites "PLAN §7"; the definition of done is PLAN §6 — doc cross-reference typo, substance unaffected)
 
 ## How to use this board
 

@@ -139,15 +139,15 @@ final memory/register state.
 
 ## 8. PRE-SUBMISSION COMPLIANCE CHECKLIST
 
-- [ ] `module cpu (input clk, rst);` — exact
-- [ ] `wire pcOut` declared
-- [ ] instance `im` named `im`
-- [ ] instance `dm` named `dm`
-- [ ] instance `rf` named `rf`
-- [ ] `im` has port `.addressIn` connected to `pcOut`
-- [ ] `cells` arrays in `im`/`dm`/`rf` untouched
-- [ ] no hard-coded paths to `.hex` files
-- [ ] clean compile, no avoidable warnings
+- [x] `module cpu (input clk, rst);` — exact
+- [x] `wire pcOut` declared
+- [x] instance `im` named `im`
+- [x] instance `dm` named `dm`
+- [x] instance `rf` named `rf`
+- [x] `im` has port `.addressIn` connected to `pcOut`
+- [x] `cells` arrays in `im`/`dm`/`rf` untouched
+- [x] no hard-coded paths to `.hex` files
+- [x] clean compile, no avoidable warnings
 
 ---
 
