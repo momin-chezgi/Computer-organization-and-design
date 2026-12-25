@@ -10,8 +10,26 @@ module cpu (input clk, rst);
     wire [6:0] opcode, funct7;
     wire [2:0] funct3;
     wire aluControl;
+    wire [31:0] pcPlus4, pcPlusImmB, pcPlusImmJ, jalrTarget, nextPC; 
+    wire isJal, isJalr, branchTaken;
 
-    assign pcIn = pcOut + 4; // T2 skeleton: sequential fetch only; next-PC logic is T10
+    // dedicated PC+4 and branch-target
+    // adders feed an explicit priority mux chain, never additive
+    // double-counting. immB/immJ arrive pre-shifted from immGen, so no
+    // re-shift here. jalr clears bit 0 of (rs1_val + immI);
+    // rs1Val is already x0-masked.
+    assign isJalr = (opcode == 7'b1100111);   // jalr
+    assign isJal  = (opcode == 7'b1101111);   // jal
+    assign branchTaken = branch & zero;       // beq: ALUOp=sub, so zero means rs1 == rs2
+    assign pcPlus4     = pcOut + 32'd4;
+    assign pcPlusImmB  = pcOut + immB;
+    assign pcPlusImmJ  = pcOut + immJ;
+    assign jalrTarget  = (rs1Val + immI) & 32'hFFFFFFFE;
+    assign nextPC = isJalr       ? jalrTarget   : // 1. jalr
+                    isJal        ? pcPlusImmJ  : // 2. jal
+                    branchTaken  ? pcPlusImmB  : // 3. taken beq
+                                   pcPlus4;      // 4. default sequential
+    assign pcIn = nextPC;
 
     assign rs1 = instruction [19:15];
     assign rs2 = instruction [24:20];
@@ -21,10 +39,11 @@ module cpu (input clk, rst);
     assign funct3 = instruction[14:12];
     assign funct7 = instruction[31:25];
 
-    // T9 (not yet): wrData will become the write-back mux output
-    // (aluOut | dmDataOut | pcOut+4). Until then aluOut is the only source,
-    // which is correct for add/sub/addi - the instructions T7 verifies.
-    assign wrData = aluOut;
+    // Write-back source: Jump (jal/jalr) selects the link value pcPlus4
+    // The remaining source, dmDataOut
+    // for lw under MemToReg, is T9 and lands with T8 - until then aluOut is
+    // correct for add/sub/addi, the instructions T7 verifies.
+    assign wrData = jump ? pcPlus4 : aluOut;
 
     // T7 - x0 hardwiring, done here in cpu because the provided RegisterFile
     // does not do it (PLAN.md S3): it reads/writes cells[0] like any other
