@@ -4,6 +4,8 @@ module cpu (input clk, rst);
     wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
     wire [31:0] immI, immS, immB, immJ, imm; // T4: generated here, consumed in T5/T6 (ALU) and T10 (next-PC)
     wire regWrite, aluSrc, memWrite, memRead, memToReg, jump, branch, aluSub, zero;
+    wire rfRegWrite; 
+    wire [31:0] rs1Val, rs2Val;
     wire [4:0] rs1, rs2, rd;
     wire [6:0] opcode, funct7;
     wire [2:0] funct3;
@@ -19,12 +21,24 @@ module cpu (input clk, rst);
     assign funct3 = instruction[14:12];
     assign funct7 = instruction[31:25];
 
+    // T9 (not yet): wrData will become the write-back mux output
+    // (aluOut | dmDataOut | pcOut+4). Until then aluOut is the only source,
+    // which is correct for add/sub/addi - the instructions T7 verifies.
     assign wrData = aluOut;
-    
-    assign aluIn1 = rdData1;
+
+    // T7 - x0 hardwiring, done here in cpu because the provided RegisterFile
+    // does not do it (PLAN.md S3): it reads/writes cells[0] like any other
+    // register. RISC-V requires x0 to always read as 0 and ignore writes.
+    //   read : rs1/rs2 == 0 -> masked value 0 (raw rdData* may hold garbage)
+    //   write: rd == 0 -> rfRegWrite = 0, so cells[0] is never updated
+    assign rs1Val = (rs1 == 5'd0) ? 32'd0 : rdData1;
+    assign rs2Val = (rs2 == 5'd0) ? 32'd0 : rdData2;
+    assign rfRegWrite = regWrite && (rd != 5'd0);
+
+    assign aluIn1 = rs1Val;
     // ALUSrc mux - imm is the 2nd operand when ALUSrc=1
     // (addi, lw/sw address, jalr target), otherwise rs2_val (add/sub/beq).
-    assign aluIn2 = aluSrc ? imm : rdData2;
+    assign aluIn2 = aluSrc ? imm : rs2Val;
     
     assign regWrite = (opcode == 7'b0110011) || // add, sub
                       (opcode == 7'b0010011) || // addi
@@ -72,7 +86,7 @@ module cpu (input clk, rst);
         .rs2(rs2),
         .rd(rd),
         .clk(clk),
-        .regWrite(regWrite),
+        .regWrite(rfRegWrite), // T7: x0-gated; raw regWrite would let rd==0 write cells[0]
         .wrData(wrData),
         .rdData1(rdData1),
         .rdData2(rdData2)
