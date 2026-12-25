@@ -71,7 +71,7 @@ module alu_tb;
         putInstr(4*2, 32'h00510293); // addi x5,x2,5       -> 10+5
         putInstr(4*3, 32'h01012283); // lw   x5,16(x2)     -> addr 26
         putInstr(4*4, 32'h0021a823); // sw   x2,16(x3)     -> addr 3+16=19
-        putInstr(4*5, 32'h008000ef); // jal  x1,+8         -> ALU result unused (PC+immJ is T10)
+        putInstr(4*5, 32'h008000ef); // jal  x1,+8         -> ALU result unused (next-PC/link is T10, see nextPC_tb)
         putInstr(4*6, 32'h000100e7); // jalr x1,x2,0       -> target 10+0 (&~1 is T10)
         putInstr(4*7, 32'h00310463); // beq  x2,x3,+8      -> 10-3 != 0
         putInstr(4*8, 32'h00210463); // beq  x2,x2,+8      -> 10-10 == 0
