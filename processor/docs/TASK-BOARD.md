@@ -15,8 +15,8 @@ This board tracks **when** work happens and its status. Requirements are in
 | T5 | Control unit | T4 (uses funct3/funct7 from T3) | DONE |
 | T6 | ALU (add/sub/zero) | T5 | DONE |
 | T7 | Register file wiring (read/write, x0) | T2, T3 | DONE |
-| T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | TODO |
-| T9 | Write-back mux | T6, T8 | TODO |
+| T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | DONE |
+| T9 | Write-back mux | T6, T8 | DONE |
 | T10 | Next-PC logic | T4 | DONE |
 | T11 | Integration & per-instruction tests | T6, T9, T10 | TODO |
 | T12 | Compliance checklist | T11 | TODO |
@@ -96,15 +96,17 @@ Each task maps to the section that defines its expected result.
   - Exit: `add x1,x2,x3` produces correct sum in x1.
   - Status: DONE (verified 2026-12-25: `src/registerFile_tb.v` CPU-level test — add x1=x2+x3=13, addi-from-x0=5 with poisoned `cells[0]=999`, sub=7, `sw`/`beq` write nothing, `add x0,...` write suppressed; x0 done in `cpu.v` via `rs1Val`/`rs2Val` read masks + `rfRegWrite = regWrite && rd!=0`, provided `RegisterFile` untouched; existing `cpu_tb`/`alu_tb` still pass; `wrData=aluOut` remains until T9 write-back mux)
 
-- [ ] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** 
+- [x] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** 
   - Deps: T7
   - Exit: `sw` then `lw` round-trips correctly; `dm` uses byte-addressed `aluResult` directly, `rs2_val` as write data, synchronous `MemWrite` for `sw`, and combinational `MemRead` for `lw`.
-  - Status: TODO
+  - DoDs (2026-12-25, CPU-level `src/dataMemory_tb.v`): (1) SPEC §6 sketch `addi x1,x0,16; sw x2,0(x1); lw x3,0(x1)` round-trips (`x3=x2`, value ≤255 per PLAN §3 byte-cell caveat); (2) address is `aluResult` unshifted — +4/−4 offsets and an odd +1 offset each hit exactly `cells[aluResult]`; (3) write data is `rs2Val`, landing only on the `sw` posedge; (4) `MemRead` gates `dmDataOut`: 0 for non-`lw`, the stored byte combinationally for `lw` (must be visible *before* the edge); (5) non-store instructions never write `dm.cells`. Provided `dataMemory` untouched.
+  - Status: DONE (verified 2026-12-25: new `src/dataMemory_tb.v` — SPEC §6 sketch round-trips `x2=42 → sw → lw x3=42`; offsets +4/−4/odd+1 hit exactly `cells[20]/[12]/[17]` (unshifted byte address); `dmDataOut=0` pre-edge for `sw` despite sentinel, combinational 42 pre-edge for `lw`; `addi x5,300` leaves dm alone, `sw` of 300 reads back 44 (byte-cell truncation, PLAN §3). `cpu.v` only: `.addressIn(aluOut) .dataIn(rs2Val) .memWrite(memWrite) .memRead(memRead)`; provided `dataMemory` untouched. Regressions pass)
 
-- [ ] **T9 — Write-back mux** 
+- [x] **T9 — Write-back mux** 
   - Deps: T6, T8
   - Exit: All 3 WB sources observable in waveform.
-  - Status: TODO
+  - DoDs (2026-12-25, CPU-level `src/writeBack_tb.v`): each source is made *distinguishable* from the others and observed both combinationally (`wrData` before the edge) and architecturally (`rf.cells[rd]` after it): (1) `add` → `aluResult` (includes `addi`); (2) `lw` → `dmDataOut` under `MemToReg`, ≠ `aluResult` address; (3) `jal`/`jalr` → `pcPlus4` link under `Jump`, ≠ target/`aluResult`; (4) `sw`/`beq` write nothing (T7 `RegWrite` gate, unchanged). Jump-vs-MemToReg priority is untestable-by-construction (opcodes are mutually exclusive) and stated as such.
+  - Status: DONE (verified 2026-12-25: new `src/writeBack_tb.v` — `add` wrData/rd=13 via `aluOut`; `lw` wrData/rd=77 via `dmDataOut` while `aluOut=32` (address ≠ data, so a wrong mux pick is caught); `jal` x6=12 link with PC→16, `jalr` x7=20 link while `aluOut`/PC target=28; landing `addi` via `aluOut` again. `cpu.v`: `wrData = jump ? pcPlus4 : memToReg ? dmDataOut : aluOut`. All prior testbenches still PASS — T11's per-instruction matrix is now unblocked)
 
 - [x] **T10 — Next-PC logic** 
   - Deps: T4
