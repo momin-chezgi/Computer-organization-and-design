@@ -14,7 +14,7 @@ This board tracks **when** work happens and its status. Requirements are in
 | T4 | Immediate generator (I/S/B/J)  | T3 | DONE |
 | T5 | Control unit | T4 (uses funct3/funct7 from T3) | DONE |
 | T6 | ALU (add/sub/zero) | T5 | DONE |
-| T7 | Register file wiring (read/write, x0) | T2, T3 | TODO |
+| T7 | Register file wiring (read/write, x0) | T2, T3 | DONE |
 | T8 | Data memory wiring (addr, wdata, rdata, MemRead) | T7 | TODO |
 | T9 | Write-back mux | T6, T8 | TODO |
 | T10 | Next-PC logic | T4 | TODO |
@@ -91,10 +91,10 @@ Each task maps to the section that defines its expected result.
   - Exit: ALU result correct for all 8 instructions.
   - Status: DONE (verified 2026-12-24: combined `src/alu_tb.v` (directed unit + 100 checked random vectors + CPU-level check of all 8 instructions with x2=10, x3=3: add=13, sub=7, addi=15, lw addr=26, sw addr=19, jalr target=10, beq-not-taken zero=0, beq-taken zero=1, jal control-only (result unused); existing `cpu_tb` PC-walk still passes)
 
-- [ ] **T7 — Register file wiring (read/write, x0)** 
+- [x] **T7 — Register file wiring (read/write, x0)** 
   - Deps: T2, T3
   - Exit: `add x1,x2,x3` produces correct sum in x1.
-  - Status: TODO
+  - Status: DONE (verified 2026-12-25: `src/registerFile_tb.v` CPU-level test — add x1=x2+x3=13, addi-from-x0=5 with poisoned `cells[0]=999`, sub=7, `sw`/`beq` write nothing, `add x0,...` write suppressed; x0 done in `cpu.v` via `rs1Val`/`rs2Val` read masks + `rfRegWrite = regWrite && rd!=0`, provided `RegisterFile` untouched; existing `cpu_tb`/`alu_tb` still pass; `wrData=aluOut` remains until T9 write-back mux)
 
 - [ ] **T8 — Data memory wiring (addr, wdata, rdata, MemRead)** 
   - Deps: T7
