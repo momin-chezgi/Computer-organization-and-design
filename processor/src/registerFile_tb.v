@@ -10,7 +10,10 @@
 //   0: add  x1,x2,x3     -> x1 = 13            (T7 exit criterion)
 //   1: addi x4,x0,5      -> x4 = 5             (x0 READ mask: cells[0]=999 poison)
 //   2: sw   x2,16(x3)    -> x16 unchanged      (regWrite=0 for sw)
-//   3: beq  x2,x2,+8     -> x8  unchanged      (regWrite=0 for beq; rd field here is imm bits = 8)
+//   3: beq  x2,x3,+8     -> x8  unchanged      (regWrite=0 for beq; rd field here is imm bits = 8;
+//                                               NOT taken, so PC stays sequential for this
+//                                               register-focused test -- taken beq is T10's
+//                                               nextPC_tb; with T10 a taken beq would skip #4)
 //   4: add  x0,x2,x3     -> cells[0] unchanged (x0 WRITE suppression, rd==0)
 //   5: sub  x5,x2,x3     -> x5 = 7
 module registerFile_tb;
@@ -63,7 +66,7 @@ module registerFile_tb;
         putInstr(4*0, 32'h003100b3); // add  x1,x2,x3
         putInstr(4*1, 32'h00500213); // addi x4,x0,5
         putInstr(4*2, 32'h0021a823); // sw   x2,16(x3)
-        putInstr(4*3, 32'h00210463); // beq  x2,x2,+8
+        putInstr(4*3, 32'h00310463); // beq  x2,x3,+8 (not taken: 10 != 3)
         putInstr(4*4, 32'h00310033); // add  x0,x2,x3
         putInstr(4*5, 32'h403102b3); // sub  x5,x2,x3
         dut.PC.q = 32'd0;
@@ -80,8 +83,8 @@ module registerFile_tb;
         #1; checkComb("sw no-write", dut.regWrite===1'b0 && dut.rfRegWrite===1'b0 && dut.rd===5'd16);
         step; checkCell("sw leaves x16", 16, 32'd777);
 
-        // 3: beq x2,x2,+8 -- regWrite=0; rd field is imm[4:0]=8, x8 must survive
-        #1; checkComb("beq no-write", dut.regWrite===1'b0 && dut.rfRegWrite===1'b0 && dut.rd===5'd8 && dut.rs1Val===32'd10 && dut.rs2Val===32'd10);
+        // 3: beq x2,x3,+8 -- regWrite=0; rd field is imm[4:0]=8, x8 must survive
+        #1; checkComb("beq no-write", dut.regWrite===1'b0 && dut.rfRegWrite===1'b0 && dut.rd===5'd8 && dut.rs1Val===32'd10 && dut.rs2Val===32'd3);
         step; checkCell("beq leaves x8", 8, 32'd888);
 
         // 4: add x0,x2,x3 -- regWrite=1 but rd==0, write must be suppressed entirely
