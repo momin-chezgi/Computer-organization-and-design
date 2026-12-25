@@ -3,11 +3,11 @@ module cpu (input clk, rst);
     // only supports the add instruction
     wire [31:0] pcOut, pcIn, instruction, wrData, rdData1, rdData2, aluOut, aluIn1, aluIn2, dmDataOut;
     wire [31:0] immI, immS, immB, immJ, imm; // T4: generated here, consumed in T5/T6 (ALU) and T10 (next-PC)
-    wire regWrite, aluSrc, memWrite, memRead, memToReg, jump, branch, aluSub;
+    wire regWrite, aluSrc, memWrite, memRead, memToReg, jump, branch, aluSub, zero;
     wire [4:0] rs1, rs2, rd;
     wire [6:0] opcode, funct7;
     wire [2:0] funct3;
-    wire [1:0] aluControl;
+    wire aluControl;
 
     assign pcIn = pcOut + 4; // T2 skeleton: sequential fetch only; next-PC logic is T10
 
@@ -22,7 +22,9 @@ module cpu (input clk, rst);
     assign wrData = aluOut;
     
     assign aluIn1 = rdData1;
-    assign aluIn2 = rdData2;
+    // ALUSrc mux - imm is the 2nd operand when ALUSrc=1
+    // (addi, lw/sw address, jalr target), otherwise rs2_val (add/sub/beq).
+    assign aluIn2 = aluSrc ? imm : rdData2;
     
     assign regWrite = (opcode == 7'b0110011) || // add, sub
                       (opcode == 7'b0010011) || // addi
@@ -44,7 +46,7 @@ module cpu (input clk, rst);
     // funct7[5] (instr[30]: 0100000 vs 0000000).
     assign aluSub   = (opcode == 7'b1100011) ||
                       ((opcode == 7'b0110011) && (funct3 == 3'b000) && funct7[5]);
-    assign aluControl = aluSub ? 2'b01 : 2'b00; // alu.v encoding: 0 = add, 1 = sub
+    assign aluControl = aluSub ? 1'b1 : 1'b0; // alu.v encoding: 0 = add, 1 = sub
     // end of control unit
 
     register PC (.clk(clk), .rst(rst), .d(pcIn), .q(pcOut));
@@ -76,7 +78,7 @@ module cpu (input clk, rst);
         .rdData2(rdData2)
     );
 
-    alu aluInstance (.a(aluIn1), .b(aluIn2), .c(aluControl), .o(aluOut));
+    alu aluInstance (.a(aluIn1), .b(aluIn2), .c(aluControl), .o(aluOut), .zero(zero));
 
     immGen immGenInstance (.instruction(instruction),
                            .immI(immI), .immS(immS), .immB(immB), .immJ(immJ), .imm(imm));
