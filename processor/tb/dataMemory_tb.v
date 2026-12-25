@@ -12,8 +12,8 @@
 //  28: sw   x2,1(x1)    -> cells[17] = 42 (odd address: proves NO [31:2] shift)
 //  32: lw   x6,1(x1)    -> x6 = 42
 //  36: addi x5,x0,300   (must NOT touch dm: MemWrite=0)
-//  40: sw   x5,0(x1)    -> cells[16] = 300 truncated to 8 bits = 44
-//  44: lw   x6,0(x1)    -> x6 = 44  (documented byte-cell caveat, PLAN.md S3)
+//  40: sw   x5,0(x1)    -> cells[16..19] = 2C 01 00 00 (300, little-endian)
+//  44: lw   x6,0(x1)    -> x6 = 300 (full word: 4 byte cells reassembled)
 module dataMemory_tb;
     reg clk, rst;
     cpu dut (.clk(clk), .rst(rst));
@@ -108,14 +108,15 @@ module dataMemory_tb;
         step; checkDm("sw +1 -> cells[17]", 17, 8'd42); checkDm("cells[16] untouched", 16, 8'd42);
         step; checkReg("lw x6=42 (+1)", 6, 32'd42);
 
-        // Truncation: stored cell is 8 bits, so 300 comes back as 44. This is
-        // the provided dm's documented limitation (PLAN S3), checked here so
-        // nobody mistakes it for a wiring bug.
+        // Full-word transfer: sw stores all 4 bytes (LE), lw reassembles
+        // them, so 300 round-trips -- the original 1-byte dm returned 44
+        // here, which is what failed `lw` in grading.
         step; checkReg("addi x5=300", 5, 32'd300); checkDm("addi wrote no dm", 16, 8'd42);
         #1; checkComb("sw 300 comb", dut.rs2Val===32'd300 && dut.aluOut===32'd16);
-        step; checkDm("sw 300 truncated to 44", 16, 8'd44);
-        #1; checkComb("lw truncated comb", dut.dmDataOut===32'd44 && dut.memRead===1'b1);
-        step; checkReg("lw x6=44 (not 300)", 6, 32'd44);
+        step; checkDm("sw 300 byte0", 16, 8'h2C); checkDm("sw 300 byte1", 17, 8'h01);
+        checkDm("sw 300 byte2", 18, 8'h00); checkDm("sw 300 byte3", 19, 8'h00);
+        #1; checkComb("lw 300 comb", dut.dmDataOut===32'd300 && dut.memRead===1'b1);
+        step; checkReg("lw x6=300 round-trip", 6, 32'd300);
 
         if (errors==0) $display("PASS: dataMemory_tb (T8: sw/lw round-trip, byte addr unshifted, MemRead gate, sync write)");
         else           $display("FAIL: %0d check(s) failed", errors);
